@@ -45,6 +45,22 @@ class Int4Weight(nn.Module):
         return unpacked[..., :self.width]
 
 
+class _FrozenGroupedLinear(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, inputs, indices, offsets, packed_weight):
+        ctx.packed_weight = packed_weight
+        ctx.save_for_backward(indices, offsets)
+        return nn.functional.grouped_mm(inputs, packed_weight(indices).transpose(1, 2), offs=offsets)
+
+    @staticmethod
+    def backward(ctx, gradient):
+        # Recreate the selected matrices on CUDA. The graph only holds routing and packed weights.
+        indices, offsets = ctx.saved_tensors
+        weight = ctx.packed_weight(indices)
+        inputs_grad = nn.functional.grouped_mm(gradient.contiguous(), weight, offs=offsets)
+        return inputs_grad, None, None, None
+
+
 class Int4Experts(nn.Module):
     def __init__(self, original):
         super().__init__()
@@ -59,12 +75,8 @@ class Int4Experts(nn.Module):
         active, counts = torch.unique_consecutive(sorted_experts, return_counts=True)
         offsets = counts.cumsum(0, dtype=torch.int32)
         grouped = hidden.index_select(0, order // top_k)
-        gate, up = nn.functional.grouped_mm(
-            grouped, self.gate_up_proj(active).transpose(1, 2), offs=offsets,
-        ).chunk(2, dim=-1)
-        output = nn.functional.grouped_mm(
-            self.act_fn(gate) * up, self.down_proj(active).transpose(1, 2), offs=offsets,
-        )
+        gate, up = _FrozenGroupedLinear.apply(grouped, active, offsets, self.gate_up_proj).chunk(2, dim=-1)
+        output = _FrozenGroupedLinear.apply(self.act_fn(gate) * up, active, offsets, self.down_proj)
         original_order = torch.empty_like(output).index_copy_(0, order, output)
         return (original_order.reshape(*selected_experts.shape, -1) * routing_weights[..., None]).sum(dim=1)
 

@@ -8,7 +8,7 @@ import torch
 from torch import nn
 from particle_sliders.routed_mixer import Branch
 from particle_sliders_vibe.text_backend import TextBackend, TextGpuLimits, TextRecipe
-from particle_sliders_vibe.text_device import memory_gib
+from particle_sliders_vibe.text_device import check_resources, memory_gib
 from particle_sliders_vibe.text_model import PG_VERSION, PROJECTIONS, TextModel
 
 from .arch import published_plan
@@ -104,6 +104,10 @@ def load_model(snapshot):
 
 
 class Qwen4VibeModel(TextModel):
+    def __init__(self, model, tokenizer, tower, identity):
+        super().__init__(model, tokenizer, tower, identity)
+        self._training_prefixes = {}
+
     def encode(self, prompt, cue=""):
         content = f"{cue}\n\n{prompt}" if cue else prompt
         ids = self.tokenizer.apply_chat_template(
@@ -121,6 +125,35 @@ class Qwen4VibeModel(TextModel):
     def next_token_logits(self, hidden):
         head = self.model.lm_head
         return head(hidden.to(head.weight.dtype)).float()
+
+    def prepare_training_prefixes(self, rows):
+        # All trainable hooks are in the final block. Reuse only the frozen
+        # activations for token histories ParticleGAN revisits during the fit.
+        self._training_prefixes = dict.fromkeys(tuple(row.row.neutral[0].tolist()) for row in rows)
+
+    def response(self, ids):
+        if not self._training_prefixes or ids.shape[0] != 1:
+            return super().response(ids)
+        key = tuple(ids[0].tolist())
+        if key not in self._training_prefixes:
+            return super().response(ids)
+        block = self.tower.layers[LAST_LAYER]
+        if self._training_prefixes[key] is None:
+            check_resources()
+
+            def capture(_, args, kwargs):
+                self._training_prefixes[key] = (args, kwargs)
+
+            handle = block.register_forward_pre_hook(capture, with_kwargs=True)
+            try:
+                with torch.no_grad():
+                    return_if_frozen = super().response(ids)
+            finally:
+                handle.remove()
+            if not torch.is_grad_enabled():
+                return return_if_frozen
+        args, kwargs = self._training_prefixes[key]
+        return self.tower.hyper_connection_mixer(block(*args, **kwargs))[:, -1, :].float()
 
     def new_adapter(self, key):
         adapter = Qwen4AttentionAdapter(self.tower).to(self.device)
