@@ -1,6 +1,6 @@
 """Qwen4 binding for the same text Vibe workflow used by Inkling."""
 
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 import json
 from pathlib import Path
 
@@ -8,9 +8,11 @@ import torch
 from torch import nn
 from particle_sliders.routed_mixer import Branch
 from particle_sliders_vibe.text_backend import TextBackend, TextGpuLimits, TextRecipe
+from particle_sliders_vibe.text_device import memory_gib
 from particle_sliders_vibe.text_model import PG_VERSION, PROJECTIONS, TextModel
 
 from .arch import published_plan
+from .quantize import INDEX, PRECISION
 
 
 MODEL = "qwen-4-35b-a3b"
@@ -28,16 +30,28 @@ def main(argv=None):
 
 def verify_snapshot(snapshot):
     snapshot = Path(snapshot).resolve(strict=True)
+    if not (snapshot / INDEX).is_file():
+        raise ValueError(f"Qwen4 snapshot is missing {INDEX}")
+    index = json.loads((snapshot / INDEX).read_text())
+    metadata = index.get("metadata", {})
+    precision = metadata.get("qwen4_precision", "bf16")
+    if precision != "bf16" and (
+        precision != PRECISION or metadata.get("base_weights_index_sha256") != _LOCK["files_sha256"][INDEX]
+    ):
+        raise ValueError("Unsupported Qwen4 quantization or base checkpoint revision")
     for relative, expected in _LOCK["files_sha256"].items():
+        if relative == INDEX and precision == PRECISION:
+            continue
         path = snapshot / relative
         if not path.is_file():
             raise ValueError(f"Qwen4 snapshot is missing {relative}")
         with path.open("rb") as src:
             if file_digest(src, "sha256").hexdigest() != expected:
                 raise ValueError(f"{relative} differs from the pinned Qwen4 snapshot")
-    index = json.loads((snapshot / "model.safetensors.index.json").read_text())
-    missing = [name for name in sorted(set(index["weight_map"].values()))
-               if not (snapshot / name).is_file()]
+    files = sorted(set(index["weight_map"].values()))
+    if not files or any(Path(name).name != name or not name.endswith(".safetensors") for name in files):
+        raise ValueError("Qwen4 checkpoint index must name local safetensors shards")
+    missing = [name for name in files if not (snapshot / name).is_file()]
     if missing:
         raise ValueError(f"Qwen4 snapshot is missing {len(missing)} weight shards, including {missing[0]}")
     return snapshot
@@ -47,8 +61,23 @@ def load_model(snapshot):
     from transformers import AutoTokenizer, Qwen4MoeForConditionalGeneration
 
     snapshot = verify_snapshot(snapshot)
+    index = (snapshot / INDEX).read_bytes()
+    precision = json.loads(index).get("metadata", {}).get("qwen4_precision", "bf16")
+    if torch.cuda.device_count() != 1:
+        raise ValueError("Select one GPU for Qwen4 with CUDA_VISIBLE_DEVICES")
+    if precision == PRECISION:
+        from .int4_model import Qwen4Int4ForConditionalGeneration
+
+        loader = Qwen4Int4ForConditionalGeneration
+    else:
+        free = torch.cuda.mem_get_info(0)[0] / 2**30
+        host = memory_gib("/proc/meminfo", "MemAvailable")
+        if free < 125 or host < 122:
+            raise ValueError("BF16 Qwen4 needs 125 GiB of free VRAM and 122 GiB of available host memory. "
+                             "Use the packed INT4 snapshot on a 48 GB card.")
+        loader = Qwen4MoeForConditionalGeneration
     tokenizer = AutoTokenizer.from_pretrained(snapshot / "tokenizer-compat", local_files_only=True)
-    model, loading = Qwen4MoeForConditionalGeneration.from_pretrained(
+    model, loading = loader.from_pretrained(
         snapshot,
         local_files_only=True,
         device_map={"": 0},
@@ -58,7 +87,7 @@ def load_model(snapshot):
     )
     if loading["missing_keys"] or loading["mismatched_keys"] or loading["error_msgs"]:
         raise ValueError("Qwen4 checkpoint has missing or incompatible native weights")
-    if any(p.device != torch.device("cuda:0") for p in model.parameters()):
+    if any(tensor.device != torch.device("cuda:0") for tensor in (*model.parameters(), *model.buffers())):
         raise ValueError("Qwen4 must fit entirely on the admitted GPU")
     tower = model.model.language_model
     if len(tower.layers) != published_plan().num_layers:
@@ -67,9 +96,9 @@ def load_model(snapshot):
         "model": MODEL,
         "revision": _LOCK["revision"],
         "config_sha256": _LOCK["files_sha256"]["config.json"],
-        "weights_index_sha256": _LOCK["files_sha256"]["model.safetensors.index.json"],
+        "weights_index_sha256": sha256(index).hexdigest(),
         "protocol": PROTOCOL,
-        "precision": "bf16",
+        "precision": precision,
     }
     return Qwen4VibeModel(model, tokenizer, tower, identity)
 
@@ -116,7 +145,7 @@ class Qwen4AttentionAdapter(nn.Module):
 BACKEND = TextBackend(
     load=load_model,
     recipe=TextRecipe(steps=448, horizon=1024, seed=1, generator_lr=0.00075, critic_lr=0.009),
-    gpu_limits=TextGpuLimits(max_gpu_gib=131, min_gpu_gib=120, max_rss_gib=175, load_headroom_gib=120),
+    gpu_limits=TextGpuLimits(max_gpu_gib=131, min_gpu_gib=36, max_rss_gib=175, load_headroom_gib=12),
     targets=TARGETS,
     writer_target="Qwen4-35B-A3B",
     writer_model_env="QWEN4_PROMPT_MODEL",

@@ -22,10 +22,7 @@ class TinyTokenizer:
         return vars(self(messages[0]["content"]))
 
 
-@pytest.fixture
-def host():
-    original_threads = torch.get_num_threads()
-    torch.set_num_threads(1)
+def tiny_config(**text_overrides):
     text = dict(
         vocab_size=96, hidden_size=16, num_hidden_layers=40, num_attention_heads=2,
         num_key_value_heads=1, head_dim=8, num_experts=2, num_experts_per_tok=1,
@@ -36,11 +33,18 @@ def host():
         rope_parameters=dict(rope_type="default", rope_theta=10000.,
                              partial_rotary_factor=0.5, mrope_section=[1, 1, 0]),
     )
+    text.update(text_overrides)
     vision = dict(depth=1, hidden_size=16, intermediate_size=32, num_heads=2,
                   out_hidden_size=16, num_position_embeddings=16, patch_size=4)
-    config = Qwen4MoeConfig(text_config=text, vision_config=vision, image_token_id=90,
-                            video_token_id=91, vision_start_token_id=92, vision_end_token_id=93)
-    model = Qwen4MoeForConditionalGeneration(config)
+    return Qwen4MoeConfig(text_config=text, vision_config=vision, image_token_id=90,
+                          video_token_id=91, vision_start_token_id=92, vision_end_token_id=93)
+
+
+@pytest.fixture
+def host():
+    original_threads = torch.get_num_threads()
+    torch.set_num_threads(1)
+    model = Qwen4MoeForConditionalGeneration(tiny_config())
     host = Qwen4VibeModel(model, TinyTokenizer(), model.model.language_model, {"model": MODEL})
     try:
         yield host
@@ -124,3 +128,51 @@ def test_paired_prompt_game_preserves_the_generator_gradient(host, tmp_path):
         assert any(torch.count_nonzero(projection.up.weight) for projection in slider.projections.values())
     finally:
         slider.close()
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA INT4 weights and grouped matmul")
+def test_int4_checkpoint_keeps_ngram_and_particle_fit_on_cuda(tmp_path):
+    from safetensors.torch import save_file
+    from qwen4_sliders.int4_model import Qwen4Int4ForConditionalGeneration
+    from qwen4_sliders.quantize import EXPERT, PRECISION, pack_int4
+
+    config = tiny_config(ple_layer_ids=[2], ngram_size=3, heads_per_ngram=2,
+                         ple_embed_dim=16, ngram_vocab_size_base=96,
+                         make_ngram_vocab_size_divisible_by=8, ple_conv_kernel_size=2)
+    model = Qwen4MoeForConditionalGeneration(config).to(device="cuda", dtype=torch.bfloat16)
+    config.save_pretrained(tmp_path)
+    state = {}
+    for name, value in model.state_dict().items():
+        if EXPERT.fullmatch(name) or name.endswith(".ngram_embedding.weight"):
+            packed, scale = pack_int4(value)
+            prefix = name.removesuffix(".weight")
+            state[f"{prefix}.weight"], state[f"{prefix}.scale"] = packed.cpu(), scale.cpu()
+        else:
+            state[name] = value.cpu()
+    save_file(state, tmp_path / "model.safetensors", metadata={"format": "pt"})
+
+    model, info = Qwen4Int4ForConditionalGeneration.from_pretrained(
+        tmp_path, device_map={"": 0}, dtype=torch.bfloat16, attn_implementation="sdpa",
+        local_files_only=True, output_loading_info=True,
+    )
+    assert not (info["missing_keys"] or info["mismatched_keys"] or info["error_msgs"])
+    tower = model.model.language_model
+    lookup = tower.layers[1].ple.ple_embedding.ngram_embedding
+    assert lookup.weight.dtype == torch.uint8 and lookup.scale.dtype == torch.bfloat16
+    assert all(tensor.is_cuda for tensor in (*model.parameters(), *model.buffers()))
+    host = Qwen4VibeModel(model, TinyTokenizer(), tower, {"model": MODEL, "precision": PRECISION})
+    try:
+        ids = host.encode("Hi")
+        base = host.response(ids)
+        assert base.is_cuda and torch.isfinite(base).all()
+        rows = freeze_rows(host, [dict(prompt="Hi", cue="poem", neutral={"tokens": [8, 6, 4]})])
+        raw = tmp_path / "slider.safetensors"
+        meta = fit(host, rows, raw, steps=2, horizon=4)
+        assert meta["particlegan"] == PG_VERSION and meta["updates"] == 2
+        assert any(torch.count_nonzero(branch.up.weight) for branch in host.mixer.adapters["training"].branches)
+        host.mixer.close()
+        host.load_adapter("trained", raw)
+        with host.mixer.scales({"trained": 0.0}):
+            torch.testing.assert_close(host.response(ids), base, rtol=0, atol=0)
+    finally:
+        host.mixer.close()

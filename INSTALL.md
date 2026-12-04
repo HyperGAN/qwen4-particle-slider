@@ -20,16 +20,30 @@ qwen4-sliders bind-check
 
 ## Native checkpoint and first run
 
-Install in a separate CUDA-enabled Python 3.12 environment. The resident
-BF16 runtime needs one GPU with at least 125 GiB free and a host with
-roughly 192 GB of RAM. An H200 or B200 is a candidate for the first run.
-The 33 weight shards total about 106 GiB. Select exactly one GPU for the
-shared worker to admit.
+Install in a separate CUDA-enabled Python 3.12 environment and select one
+GPU. The pinned BF16 checkpoint uses about 106 GiB of disk space. To run
+it directly, use a GPU with at least 125 GiB free, such as an H200 or B200,
+and a host with roughly 192 GB of RAM.
 
 ```bash
 uv pip install --torch-backend auto .
 export CUDA_VISIBLE_DEVICES=0
 snapshot=$(hf download Qwen/Qwen4-35B-A3B --revision 849378c8db0d4537b7c6731738147378729d8920)
+```
+
+For a single 48 GB NVIDIA GPU, make the INT4 snapshot once. The converter
+packs the routed experts and n-gram embedding in 64-weight groups on CUDA.
+It writes about 34 GiB alongside the original checkpoint. The worker uses
+the entire model on the selected GPU and computes in BF16. Adapters bind
+to the snapshot used for training, including its precision.
+
+```bash
+packed="${snapshot}-int4"
+python -m qwen4_sliders.quantize --snapshot "$snapshot" --out "$packed"
+snapshot="$packed"
+```
+
+```bash
 qwen4-vibe --snapshot "$snapshot" --prompt "Name three colors."
 ```
 
