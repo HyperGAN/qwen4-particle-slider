@@ -23,8 +23,10 @@ qwen4-sliders bind-check
 Install in a separate CUDA-enabled Python 3.12 environment. The resident
 BF16 runtime needs one GPU with at least 125 GiB free and a host with
 roughly 192 GB of RAM. An H200 or B200 is a candidate for the first run.
-The 33 weight shards total about 106 GiB. Select exactly one GPU for the
-shared worker to admit.
+The 33 weight shards total about 106 GiB. On a dual-GPU host, select both
+devices with `CUDA_VISIBLE_DEVICES=0,1`. This keeps the n-gram lookup in
+system RAM and splits the remaining BF16 layers across the two cards.
+Allow at least 44 GiB free on each GPU and 84 GiB of available host memory.
 
 ```bash
 uv pip install --torch-backend auto .

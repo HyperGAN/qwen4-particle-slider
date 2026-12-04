@@ -10,10 +10,12 @@ from particle_sliders_vibe.text_workflow import evaluation_plan, prepare_text_pr
 from transformers import Qwen4MoeConfig, Qwen4MoeForConditionalGeneration
 
 from qwen4_sliders.training import build_game, file_sha
-from qwen4_sliders.vibe import BACKEND, MODEL, TARGETS, Qwen4VibeModel
+from qwen4_sliders.vibe import BACKEND, MODEL, TARGETS, Qwen4VibeModel, align_cpu_lookups, dual_gpu_device_map
 
 
 class TinyTokenizer:
+    pad_token_id = 0
+
     def __call__(self, text, **kwargs):
         return SimpleNamespace(input_ids=torch.tensor([[3 + ord(char) % 80 for char in text]]))
 
@@ -21,11 +23,11 @@ class TinyTokenizer:
         assert kwargs["enable_thinking"] is False
         return vars(self(messages[0]["content"]))
 
+    def decode(self, tokens, **kwargs):
+        return " ".join(map(str, tokens))
 
-@pytest.fixture
-def host():
-    original_threads = torch.get_num_threads()
-    torch.set_num_threads(1)
+
+def tiny_config(**text_overrides):
     text = dict(
         vocab_size=96, hidden_size=16, num_hidden_layers=40, num_attention_heads=2,
         num_key_value_heads=1, head_dim=8, num_experts=2, num_experts_per_tok=1,
@@ -36,10 +38,18 @@ def host():
         rope_parameters=dict(rope_type="default", rope_theta=10000.,
                              partial_rotary_factor=0.5, mrope_section=[1, 1, 0]),
     )
+    text.update(text_overrides)
     vision = dict(depth=1, hidden_size=16, intermediate_size=32, num_heads=2,
                   out_hidden_size=16, num_position_embeddings=16, patch_size=4)
-    config = Qwen4MoeConfig(text_config=text, vision_config=vision, image_token_id=90,
-                            video_token_id=91, vision_start_token_id=92, vision_end_token_id=93)
+    return Qwen4MoeConfig(text_config=text, vision_config=vision, image_token_id=90,
+                          video_token_id=91, vision_start_token_id=92, vision_end_token_id=93)
+
+
+@pytest.fixture
+def host():
+    original_threads = torch.get_num_threads()
+    torch.set_num_threads(1)
+    config = tiny_config()
     model = Qwen4MoeForConditionalGeneration(config)
     host = Qwen4VibeModel(model, TinyTokenizer(), model.model.language_model, {"model": MODEL})
     try:
@@ -124,3 +134,35 @@ def test_paired_prompt_game_preserves_the_generator_gradient(host, tmp_path):
         assert any(torch.count_nonzero(projection.up.weight) for projection in slider.projections.values())
     finally:
         slider.close()
+
+
+@pytest.mark.skipif(torch.cuda.device_count() < 2, reason="requires two CUDA devices")
+def test_dual_gpu_decode_and_fit_preserve_the_native_cpu_lookup(tmp_path):
+    config = tiny_config(ple_layer_ids=[2], ngram_size=3, heads_per_ngram=2,
+                         ple_embed_dim=16, ngram_vocab_size_base=96,
+                         make_ngram_vocab_size_divisible_by=8, ple_conv_kernel_size=2)
+    text = config.text_config
+    Qwen4MoeForConditionalGeneration(config).to(torch.bfloat16).save_pretrained(tmp_path)
+    options = {"dtype": torch.bfloat16, "attn_implementation": "sdpa", "local_files_only": True}
+    single = Qwen4MoeForConditionalGeneration.from_pretrained(tmp_path, device_map={"": 0}, **options)
+    paired = Qwen4MoeForConditionalGeneration.from_pretrained(
+        tmp_path, device_map=dual_gpu_device_map(text), **options,
+    )
+    tokenizer = TinyTokenizer()
+    single = Qwen4VibeModel(single, tokenizer, single.model.language_model, {"model": MODEL})
+    paired = Qwen4VibeModel(paired, tokenizer, paired.model.language_model, {"model": MODEL})
+    align_cpu_lookups(paired.tower)
+    assert paired.tower.layers[1].ple.ple_embedding.ngram_embedding.weight.device.type == "cpu"
+    assert paired.tower.layers[1].ple.key_proj.weight.device == torch.device("cuda:1")
+    assert paired.tower.layers[-1].self_attn.q_proj.weight.device == torch.device("cuda:0")
+    try:
+        ids = single.encode("Hi")
+        torch.testing.assert_close(paired.response(ids), single.response(ids), rtol=0, atol=0)
+        assert paired.reply("Hi", max_tokens=2) == single.reply("Hi", max_tokens=2)
+        adapter = paired.new_adapter("fit")
+        with paired.mixer.scales({"fit": 1.0}):
+            paired.response(ids).square().mean().backward()
+        assert any(branch.up.weight.grad.abs().sum() > 0 for branch in adapter.branches)
+    finally:
+        single.mixer.close()
+        paired.mixer.close()
