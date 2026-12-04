@@ -9,6 +9,7 @@ description = "Particle Sliders for Qwen4-35B-A3B's sparse-attention layers"
 requires-python = ">=3.12"
 dependencies = [
   "particle-sliders-vibe[text-engine] @ git+https://github.com/HyperGAN/particle-sliders.git@3ea215ff7bbec3225477f9f4bdc4e678d3707578#subdirectory=packages/particle-sliders-vibe",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@16748057f3a0321c9c43efe79de523a3e79a07b6#subdirectory=packages/particle-sliders-core",
   # Qwen4 support landed in transformers on 2026-12-03; the checkpoint's
   # config records transformers 5.26.0.dev0. Pinned to a main revision
   # that carries qwen4_moe.
