@@ -4,59 +4,71 @@ All installation and run commands for this project live here. The
 README describes what the project does; this file is the one to follow
 when actually running it.
 
-## Machinery check (no checkpoint, no GPU)
+## CPU check
 
-The binding, layer plan and invariants are CPU-verifiable against a
-Qwen4-shaped toy tower. Use Python 3.12.
+Use Python 3.12. The tests run a small native Qwen4 model, train with
+ParticleGAN, reload RAW weights, and replay a signed merge.
 
 ```bash
-python -m pip install -e .
-python -m pytest tests/ -q
+uv venv --python 3.12 .venv
+source .venv/bin/activate
+uv pip install --torch-backend cpu -e . pytest
+python -m pytest -q
 qwen4-sliders inspect
 qwen4-sliders bind-check
 ```
 
-`bind-check` attaches the default slider to the toy tower and verifies
-that a fresh slider is the identity and strength 0 is bit-exact.
-The full test suite additionally covers the `all` binding (20
-projections over one shared bank), explicit layer choices, DeltaNet
-layer rejection, export/merge round-trips and training-option
-validation.
+## Native checkpoint and first run
 
-## Production environment (training)
-
-Training binds the pinned production stack — ParticleGAN 0.12.0 and
-Particle Sliders Core 0.15.3 — in a CUDA environment:
+Install in a separate CUDA-enabled Python 3.12 environment. The resident
+BF16 runtime needs one GPU with at least 125 GiB free and a host with
+roughly 192 GB of RAM. An H200 or B200 is a candidate for the first run.
+The 33 weight shards total about 106 GiB. Select exactly one GPU for the
+shared worker to admit.
 
 ```bash
-python -m pip install .
+uv pip install --torch-backend auto .
+export CUDA_VISIBLE_DEVICES=0
+snapshot=$(hf download Qwen/Qwen4-35B-A3B --revision 849378c8db0d4537b7c6731738147378729d8920)
+qwen4-vibe --snapshot "$snapshot" --prompt "Name three colors."
 ```
 
-The checkpoint is about 110 GB of safetensors and must be resident
-alongside training state; use a host with roughly 192 GB of memory.
-A 121 GB host is too tight.
+The training commands use the same flags as Inkling. Set `NANOGPT_API_KEY`
+for the prompt writer and judge. Set `QWEN4_PROMPT_MODEL` to override the
+default prompt writer. The selectable generator and critic rates, seed,
+update count, and schedule horizon default to Inkling's recipe.
 
 ```bash
-hf download Qwen/Qwen4-35B-A3B --local-dir ./model
+qwen4-vibe --snapshot "$snapshot" --vibe "short rhyming couplets" --out ./runs/couplets
+qwen4-vibe --snapshot "$snapshot" --prompt "Welcome a neighbor to the garden." \
+  --adapter ./runs/couplets/slider.safetensors --strength 0
+qwen4-vibe --snapshot "$snapshot" --prompt "Welcome a neighbor to the garden." \
+  --adapter ./runs/couplets/slider.safetensors
 ```
 
-No training run has been performed yet; the training entry point is
-`qwen4_sliders.training.build_game`, driven by an exact options dict
-(model, device, frozen prompt cohort with its SHA-256, step budget,
-seed, batch, the three EMPF rates, and the layer choice) as validated
-by `qwen4_sliders.training.validate_options`. The prompt cohort is a
-JSON list of `{"neutral": ..., "positive": ...}` pairs; the response
-being matched is the final-token last hidden state.
+`particle-text-vibe --model qwen-4-35b-a3b` uses the same workflow. Use
+`--teacher-source` to continue a recorded teacher search, `--frozen-source`
+to fit against verified teachers, and `--resume-fit` or `--fit-source`
+to complete qualification and publication after a saved fit.
 
-## Merge trained sliders
+## Merge trained Vibe sliders
 
-Exports from the same binding geometry blend with signed scales:
-
-```python
-from qwen4_sliders.merge import merge_exports
-merge_exports([("first.safetensors", 1.0), ("second.safetensors", -0.5)],
-              "merged.safetensors")
+```bash
+particle-slider merge --model qwen-4-35b-a3b \
+  --slider ./runs/first/slider.safetensors 1 \
+  --slider ./runs/second/slider.safetensors -0.5 \
+  --out ./runs/merged.safetensors
+qwen4-vibe --snapshot "$snapshot" --prompt "Name three colors." \
+  --adapter ./runs/merged.safetensors --strength 1
 ```
 
-Each export is a safetensors file plus a `.json` sidecar carrying its
-binding metadata; merging refuses exports whose geometry differs.
+Merged Vibe adapters preserve the two routed branches and their signed
+scales. The export binds to the same native checkpoint and targets.
+
+## Paired-prompt Python experiment
+
+`qwen4_sliders.training.build_game` accepts a loaded Qwen4 model, tokenizer,
+and exact options for a frozen JSON cohort of `{"neutral": ..., "positive": ...}`
+pairs. It supports the `last`, `all`, and explicit indexed-attention-layer
+choices. The paired experiment exports a `safetensors` file with a JSON
+binding sidecar through `qwen4_sliders.merge.export_slider`.

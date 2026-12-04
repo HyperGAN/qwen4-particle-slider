@@ -21,7 +21,7 @@ Which attention layers carry sliders is a configuration choice:
 The projection math is the family's routed geometry, reimplemented in
 plain PyTorch so the machinery is CPU-verifiable anywhere (the split the
 deloop project and the Hy4 harness use); production training binds
-Particle Sliders Core 0.15.3 and the ParticleGAN game at run time (see
+Particle Sliders Core 0.16.0 and the ParticleGAN game at run time (see
 :mod:`qwen4_sliders.training`). Two invariants are load-bearing and
 covered by tests:
 
@@ -73,11 +73,11 @@ class ParticleProjection(nn.Module):
         nn.init.zeros_(self.up.weight)
 
     def forward(self, output: torch.Tensor) -> torch.Tensor:
-        z = self.down(output)                            # (..., rank)
+        z = self.down(output.float())                    # (..., rank)
         weights = torch.softmax(self.router(z), dim=-1)  # (..., P)
         mixture = weights @ self.particles               # (..., particle_dim)
         lifted = self.mix(mixture)                       # (..., rank)
-        return (self.alpha / self.rank) * self.up(lifted)
+        return ((self.alpha / self.rank) * self.up(lifted)).to(output.dtype)
 
 
 class _BoundForward:
