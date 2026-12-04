@@ -51,6 +51,8 @@ The training commands use the same flags as Inkling. Set `NANOGPT_API_KEY`
 for the prompt writer and judge. Set `QWEN4_PROMPT_MODEL` to override the
 default prompt writer. The selectable generator and critic rates, seed,
 update count, and schedule horizon default to Inkling's recipe.
+After GPU admission, Qwen4 keeps its model loaded while drafting additional
+teaching prompts for that job.
 
 ```bash
 qwen4-vibe --snapshot "$snapshot" --vibe "short rhyming couplets" --out ./runs/couplets

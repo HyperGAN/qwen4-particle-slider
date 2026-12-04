@@ -104,6 +104,8 @@ def load_model(snapshot):
 
 
 class Qwen4VibeModel(TextModel):
+    keep_gpu_during_prompt_writing = True
+
     def __init__(self, model, tokenizer, tower, identity):
         super().__init__(model, tokenizer, tower, identity)
         self._training_prefixes = {}
