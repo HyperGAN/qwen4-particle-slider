@@ -12,7 +12,7 @@ dependencies = [
   "safetensors==0.8.0",
   "accelerate==1.14.0",
   "particlegan==0.12.0",
-  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@f9418834c71c65f85ccddfd9ba501d3741882cbb#subdirectory=packages/particle-sliders-core",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@16748057f3a0321c9c43efe79de523a3e79a07b6#subdirectory=packages/particle-sliders-core",
   # Qwen4 support landed in transformers on 2026-12-03; the checkpoint's
   # config records transformers 5.26.0.dev0. Pinned to a main revision
   # that carries qwen4_moe.

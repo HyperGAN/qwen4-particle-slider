@@ -23,6 +23,29 @@ projections over one shared bank), explicit layer choices, DeltaNet
 layer rejection, export/merge round-trips and training-option
 validation.
 
+## Breaking-edge search (serving, Framework)
+
+`qwen4-sliders alpha-search` bisects the slider strength where served
+output breaks, driving the patched llama-server (the build carrying
+`--particle-slider`) on a side port — never the production seat. Per
+candidate strength it runs the two house probes (512-token greedy raw
+completion; sampled sheep-riddle thinking probe, both seed 42) and lets
+the core's `particle_sliders.alpha_breaking` judge the outputs and own
+the bisect. The bracket is validated before halving: the `--lo` strength
+must pass and the `--hi` strength must break.
+
+```bash
+qwen4-sliders alpha-search \
+  --binary /path/to/patched/llama-server \
+  --model /path/to/Qwen4-35B-A3B-UD-Q4_K_M.gguf \
+  --slider /path/to/slider.gguf \
+  --port 8311 --lo 0.5 --hi 1.0 --tolerance 0.0625 \
+  --out-dir ./alpha-search-run --record ./alpha-search-record.json
+```
+
+Measured reference (kvothe on stock Qwen4): the edge brackets to
+(0.6875, 0.75); 0.6875 is the highest passing strength.
+
 ## Production environment (training)
 
 Training binds the pinned production stack — ParticleGAN 0.12.0 and
