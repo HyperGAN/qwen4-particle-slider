@@ -1,8 +1,8 @@
 """CPU contract tests for the Qwen4 binding, template-style.
 
-The toy tower uses the real Qwen4 widths (hidden 2048, q 2048->4096,
-o 4096->2048) at every full-attention layer; DeltaNet layers are bare
-modules, as they carry no q/o projections to bind.
+The toy tower uses two directly connected linear layers as surrogates
+for the gated q projection and the attention output projection. DeltaNet
+layers are bare modules, as they carry no q/o projections to bind.
 """
 import pytest
 import torch
@@ -50,7 +50,7 @@ def test_default_binding_is_last_attention_layer_only():
     try:
         assert slider.bound_layers == (39,)
         assert set(slider.projections) == {"layer39_q_proj", "layer39_o_proj"}
-        # q projection works on the 4096-wide attention output, o on 2048.
+        # Each paired-prompt branch uses its host projection's output width.
         assert slider.projections["layer39_q_proj"].width == 4096
         assert slider.projections["layer39_o_proj"].width == 2048
     finally:

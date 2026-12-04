@@ -4,14 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qwen4-particle-sliders"
-version = "0.1.0"
+version = "0.2.0"
 description = "Particle Sliders for Qwen4-35B-A3B's sparse-attention layers"
 requires-python = ">=3.12"
 dependencies = [
-  "torch==2.13.0",
-  "safetensors==0.8.0",
-  "accelerate==1.14.0",
-  "particlegan==0.12.0",
+  "particle-sliders-vibe[text-engine] @ git+https://github.com/HyperGAN/particle-sliders.git@3ea215ff7bbec3225477f9f4bdc4e678d3707578#subdirectory=packages/particle-sliders-vibe",
   "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@16748057f3a0321c9c43efe79de523a3e79a07b6#subdirectory=packages/particle-sliders-core",
   # Qwen4 support landed in transformers on 2026-12-03; the checkpoint's
   # config records transformers 5.26.0.dev0. Pinned to a main revision
@@ -24,9 +21,13 @@ merge = ["particle-slider-merging>=0.2,<0.3"]
 
 [project.scripts]
 qwen4-sliders = "qwen4_sliders.cli:main"
+qwen4-vibe = "qwen4_sliders.vibe:main"
 
-[project.entry-points."particle_sliders.response_backends"]
-qwen4_35b_a3b = "qwen4_sliders.training:BACKEND"
+[project.entry-points."particle_sliders.text_vibe_backends"]
+qwen-4-35b-a3b = "qwen4_sliders.vibe:BACKEND"
+
+[project.entry-points."particle_sliders.merge_backends"]
+qwen-4-35b-a3b = "particle_sliders_vibe.text_merge:merge"
 
 [tool.setuptools.package-data]
 qwen4_sliders = ["*.json"]

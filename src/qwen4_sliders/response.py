@@ -1,42 +1,26 @@
-"""Last-hidden-state response adapter over a frozen Qwen4 checkpoint.
-
-The response the ParticleGAN game matches on is the model's final-token
-last hidden state for a prompt — a continuous 2048-wide vector — sampled
-with the slider at a given strength. This adapter is deliberately thin:
-it owns encoding, the forward pass, and strength application, and leaves
-the game itself to Particle Sliders Core (see training.py).
-
-Only used on the production training path; not exercised by the CPU
-contract tests.
-"""
-from __future__ import annotations
+"""Last-hidden-state adapter for the paired-prompt ParticleGAN experiment."""
 
 import torch
+from particle_sliders.audio import ARLastHiddenResponseAdapter
 
 
-class HiddenStateResponse:
-    def __init__(self, model, tokenizer, slider):
-        self.model = model
+class HiddenStateResponse(ARLastHiddenResponseAdapter):
+    family = "qwen4-35b-a3b-text"
+
+    def __init__(self, tower, tokenizer, slider, *, model_identity):
+        super().__init__(tower, slider, model_identity=model_identity,
+                         penalty_input_domain="continuous")
         self.tokenizer = tokenizer
-        self.slider = slider
-        self.network = slider
 
-    def encode(self, text: str):
-        return self.tokenizer(text, return_tensors="pt").input_ids[0]
+    def encode(self, text):
+        return tuple(self.tokenizer(text, return_tensors="pt").input_ids[0].tolist())
+
+    def _hidden(self, ids):
+        device = next(self.model.parameters()).device
+        batch = torch.tensor([ids], device=device, dtype=torch.long)
+        outputs = self.model(input_ids=batch, use_cache=False)
+        return outputs.last_hidden_state[:, -1, :]
 
     @torch.no_grad()
-    def last_hidden(self, ids) -> torch.Tensor:
-        device = next(self.model.parameters()).device
-        batch = ids.to(device).unsqueeze(0)
-        outputs = self.model.model.language_model(
-            input_ids=batch, output_hidden_states=False
-        )
-        return outputs.last_hidden_state[0, -1].float().cpu()
-
-    def prepare(self, row):
-        return row
-
     def response(self, *, prompt, strength=1.0, seed=0):
-        ids = self.encode(prompt)
-        with self.slider.scaled(strength):
-            return self.last_hidden(ids)
+        return self._response(self.encode(prompt), scale=strength)[0].cpu()

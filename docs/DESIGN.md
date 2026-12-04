@@ -11,30 +11,26 @@ Facts read from the published `Qwen/Qwen4-35B-A3B` `config.json`
 - `full_attention_interval = 4`; `layer_types` gives full attention at
   **[3, 7, 11, 15, 19, 23, 27, 31, 35, 39]** and Gated DeltaNet
   (`linear_attention`) at the other 30.
-- Full attention: 16 query heads × head_dim 256 (q_proj 2048→4096),
-  2 KV heads, o_proj 4096→2048.
+- Indexed attention has 16 query heads with head dimension 256. The gated
+  `q_proj` maps 2048→8192, combining 4096 query and 4096 gate channels.
+  There are two KV heads. The output projection maps 4096→2048.
 - MoE: 256 experts, 8 per token, plus a shared expert.
-- Per-layer n-gram embeddings (PLE) attach at layer 2; the MTP module
+- Per-layer n-gram embeddings (PLE) attach at the second decoder layer; the MTP module
   is a single full-attention layer of its own. Neither is a slider
   target in this design.
 
 ## Binding decisions
 
-1. **Attention q/o only, on full-attention layers.** This is the house
-   binding (inkling-particle-slider binds the last layer's attention
-   q_proj + o_proj) generalised to Qwen4's sparse attention layout.
-2. **Layer set is configuration, defaulting to `last`.** The template's
-   shipped binding is last-layer; the deloop handoff argues the gain
-   is generated across layers and a single point only patches the
-   exit. Qwen4 has exactly 10 candidate layers, so `all` (10 layers,
-   20 projections, one shared bank) is cheap to express and is the
-   configuration a first serious fit should compare against `last`.
-3. **One shared 128×4 bank, rank 8 / alpha 8 per projection** —
-   identical geometry to the family standard, so checkpoints and
-   merge semantics carry over.
-4. **Zero start and bit-exact strength-0**, enforced by construction
-   (zero-initialised up-projections; strength 0 skips the projection
-   entirely) and pinned by tests.
+The shared Vibe binding uses the same routed `Branch` and `Mixer` as
+Inkling. The adapter targets `q_proj`, `k_proj`, `v_proj` and `o_proj`
+on text layer 39, with one shared 128×4 particle bank and rank 8.
+The Qwen4 chat tokenizer formats both teacher and student prompts with
+thinking disabled. A fresh up-projection contributes zero, and the mixer
+skips branches at strength 0.
+
+The paired-prompt Python experiment binds q/o projections, with `last`
+as its default. It supports all 10 indexed-attention layers over one
+shared bank, or an explicit list. It uses its own export format.
 
 ## Open question: sliders on the DeltaNet layers
 
@@ -59,35 +55,19 @@ approximate.
 
 ## Training
 
-ParticleGAN only (Core 0.15.3 / ParticleGAN 0.12.0, EMPF preset,
-continuous-vector response domain, explicit continuous penalties).
-The response is the final-token last hidden state, width 2048. The
-critic is training-only machinery and never ships. Evaluation may
-measure KL / MSE / cosine against held-out states — as diagnostics,
-never as objectives.
+ParticleGAN and Particle Sliders Core 0.16.0 train on the native
+continuous-vector response with continuous penalties. The learner
+sees the neutral prompt, and the teacher sees the style cue plus the
+same prompt and continuation token history. The response is the
+2048-wide final-token hidden state. The RAW export contains the
+adapter and particle bank. Held-out replies determine publication.
 
-The training wiring (`qwen4_sliders.training`) is written against the
-core API exactly as the inkling template's backend uses it. It is not
-executed by this repo's tests: the core is not installed in the
-machinery-check environment, and a real run needs the ~110 GB
-checkpoint on a 192 GB-class host. That gap is stated, not hidden.
+The CPU suite verifies an optimizer update, exact RAW reload, and signed
+merged replay on small native Qwen4 layers. The published checkpoint
+requires a GPU and host sized for the resident model and training state.
 
 ## Deployment route, and its known gap
 
-Intended route for a trained slider:
-
-    slider export + HF checkpoint
-      -> core inference backend serves the pair
-      -> base weights merge/convert for the seat:
-         HF -> GGUF via the llama.cpp master converter (qwen4exp)
-         -> Framework :8300
-
-The gap: a routed particle projection is input-dependent, so it has
-no exact static fold into GGUF weights, and llama.cpp has no
-projection runtime. Serving a Qwen4 slider *on the seat* therefore
-needs one of: a llama.cpp-side runtime for the projection, a
-core-served inference path in front of the seat, or an approximation
-(distilling the routed delta into static weights) that would have to
-be measured before it could be claimed. None of these is shipped in
-v0.1.0; the base-model half of the route (GGUF conversion of
-Qwen4-35B-A3B itself) is already proven — it is what the seat runs.
+The native PyTorch model loads a Vibe adapter beside the pinned
+checkpoint. The routed projection depends on each token's input, so
+serving it through GGUF would require a matching projection runtime.
