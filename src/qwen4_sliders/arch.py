@@ -8,8 +8,9 @@ Verified 2026-12-03 against the published config of
   three Gated DeltaNet (``linear_attention``) layers, then one
   ``full_attention`` layer. The full-attention layers are exactly
   ``[3, 7, 11, 15, 19, 23, 27, 31, 35, 39]`` — 10 of 40.
-- Full attention: 16 query heads, 2 KV heads, head_dim 256, so ``q_proj``
-  maps 2048 -> 4096 and ``o_proj`` maps 4096 -> 2048.
+- Full attention: 16 query heads, 2 KV heads, head_dim 256. The gated
+  ``q_proj`` maps 2048 -> 8192: 4096 queries plus a gate of the same width.
+  ``o_proj`` maps 4096 -> 2048.
 - The DeltaNet (linear attention) layers have no ``q_proj``/``o_proj``
   attention projections; see docs/DESIGN.md for the open binding question.
 """
@@ -27,7 +28,7 @@ LINEAR_ATTENTION_LAYERS = tuple(
     i for i in range(NUM_LAYERS) if i not in FULL_ATTENTION_LAYERS
 )
 
-Q_PROJ_IN, Q_PROJ_OUT = HIDDEN_SIZE, 16 * 256   # 2048 -> 4096
+Q_PROJ_IN, Q_PROJ_OUT = HIDDEN_SIZE, 2 * 16 * 256
 O_PROJ_IN, O_PROJ_OUT = 16 * 256, HIDDEN_SIZE   # 4096 -> 2048
 
 
