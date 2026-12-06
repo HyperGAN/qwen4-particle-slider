@@ -1,0 +1,116 @@
+{
+  "model": "qwen-4-35b-a3b",
+  "checkpoint": {
+    "model": "qwen-4-35b-a3b",
+    "revision": "849378c8db0d4537b7c6731738147378729d8920",
+    "config_sha256": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+    "weights_index_sha256": "93b40a26ab009eb4cfbd75c9f5a27a5d900a3d2b14c99e1c5fb62438671ae039",
+    "protocol": "qwen4-last-indexed-attention-v1",
+    "precision": "int4-experts-ple-g64-bf16-v1"
+  },
+  "product_commit": "4d08dbe33a2fe9779e2763257991ef07c6c54c6a",
+  "dependencies": {
+    "qwen4_particle_sliders": "0.3.1",
+    "particlegan": "0.16.2",
+    "particle_sliders_core_commit": "8b5bdc5fa12877ebf9cf4a87b2dbb8f7c60c4c03",
+    "particle_sliders_vibe_commit": "b0102d90b77b072a57bdde852795df1a1a5f539f"
+  },
+  "recipe": {
+    "formulation": "anima-2b-v2",
+    "generator": "cycle28",
+    "rank": 16,
+    "alpha": 8,
+    "particles": 256,
+    "particle_dim": 4,
+    "router_width": 16,
+    "branch_width": 96,
+    "routing": "dense-softmax",
+    "shared_cloud": true,
+    "zero_init_up": true,
+    "critic": "paired-form-mlp",
+    "critic_width": 128,
+    "hidden_layers": 2,
+    "per_position": true,
+    "spectral_norm": true,
+    "condition": "target-neutral",
+    "coordinates": "absolute",
+    "score_bound": 0,
+    "preset": "unified_v17",
+    "sigma": 0.15,
+    "response_scale": 1.0,
+    "weights": "RAW",
+    "ema_decay": null
+  },
+  "entry_point": "Registered Qwen4 Vibe backend via text_host, freeze_rows and fit",
+  "test_cohort": {
+    "prompts": [
+      "Name a color.",
+      "Name a fruit."
+    ],
+    "teacher_cue": "Answer in verse.",
+    "greedy_reply_max_tokens": 3,
+    "frozen_rows": 4,
+    "seed": 7,
+    "horizon": 4,
+    "batch_size": 2,
+    "rates": {
+      "g": 0.00075,
+      "d": 0.009,
+      "particle": 0.03
+    },
+    "held_out_rows": 0
+  },
+  "result": {
+    "completed_updates": 2,
+    "eligible_projections": 100,
+    "nonzero_up_projections": 100,
+    "placement_counts_by_leaf": {
+      "q_proj": 10,
+      "k_proj": 10,
+      "v_proj": 10,
+      "o_proj": 10,
+      "in_proj_qkv": 30,
+      "out_proj": 30
+    },
+    "raw_reload": "bit-exact at strengths 0 and 1",
+    "archived_rank8_raw_load": true,
+    "training_prompt_hidden_rms_change": 1.045608401298523
+  },
+  "gpu": {
+    "model": "NVIDIA RTX A6000",
+    "elapsed_seconds": 124.9,
+    "torch_peak_allocated_gib": 32.844,
+    "torch_peak_reserved_gib": 34.562,
+    "process_peak_mib": 35718,
+    "start_utc": "2026-12-06T18:11:39.699565+00:00",
+    "end_utc": "2026-12-06T18:13:51.941760+00:00",
+    "exit_status": 0
+  },
+  "artifacts": {
+    "slider.safetensors": {
+      "bytes": 55497672,
+      "sha256": "3a85e088c78610d0fa2bb769f3c7df1a0748563254a16cfcb77aeeeb39849e50"
+    },
+    "metrics.jsonl": {
+      "bytes": 1841,
+      "sha256": "a3004c4bdc675756ed7aafb3a04d4dc72a12260b82f1325300044cb70d065a1e"
+    },
+    "receipt.json": {
+      "bytes": 4793,
+      "sha256": "13e8ea73b9ed23b08be5255130e876839a7c1fa90932e5c09b76ffc4620d6797"
+    }
+  },
+  "pretrained_first_block_cpu_check": {
+    "checkpoint": "849378c8-int4-experts-ple-g64-bf16-v1",
+    "component": "pretrained layer0 GatedDeltaNet + native frozen hypermix + token embeddings",
+    "native_dtype": "torch.bfloat16",
+    "token_count": 4,
+    "width": 2048,
+    "identity_at_init": true,
+    "gradient_norms": {
+      "layer0_in_proj_qkv": 0.9265563488006592,
+      "layer0_out_proj": 5.5758442878723145
+    },
+    "optimizer_updates": 0
+  }
+}
