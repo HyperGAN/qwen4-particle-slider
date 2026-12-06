@@ -11,8 +11,8 @@ Verified 2026-12-03 against the published config of
 - Full attention: 16 query heads, 2 KV heads, head_dim 256. The gated
   ``q_proj`` maps 2048 -> 8192: 4096 queries plus a gate of the same width.
   ``o_proj`` maps 4096 -> 2048.
-- The DeltaNet (linear attention) layers have no ``q_proj``/``o_proj``
-  attention projections; see docs/DESIGN.md for the open binding question.
+- Gated DeltaNet combines Q/K/V in ``linear_attn.in_proj_qkv`` and
+  returns to the residual width through ``linear_attn.out_proj``.
 """
 from dataclasses import dataclass
 
@@ -64,6 +64,15 @@ def plan_from_config(text_config):
     if len(full) + len(linear) != num_layers:
         raise ValueError("layer_types does not cover every layer")
     return LayerPlan(num_layers, full, linear)
+
+
+def projection_paths(index):
+    """Native Q/K/V/output linears. The recurrent QKV enters the depthwise convolution."""
+    if index in FULL_ATTENTION_LAYERS:
+        return tuple("self_attn." + leaf for leaf in ("q_proj", "k_proj", "v_proj", "o_proj"))
+    if index in LINEAR_ATTENTION_LAYERS:
+        return ("linear_attn.in_proj_qkv", "linear_attn.out_proj")
+    raise ValueError(f"Invalid Qwen4 decoder layer {index}")
 
 
 def published_plan():

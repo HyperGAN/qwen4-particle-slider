@@ -108,7 +108,7 @@ scales. The export binds to the same native checkpoint and targets.
 
 `qwen4_sliders.training.build_game` accepts a loaded Qwen4 model, tokenizer,
 and exact options for a frozen JSON cohort of `{"neutral": ..., "positive": ...}`
-pairs. It supports the `last`, `all`, and explicit indexed-attention-layer
+pairs. It supports the `last`, `all`, and explicit decoder-layer
 choices. The paired experiment exports a `safetensors` file with a JSON
 binding sidecar through `qwen4_sliders.merge.export_slider`.
 `qwen4_sliders.merge.bind_export(tower, path)` restores the recorded

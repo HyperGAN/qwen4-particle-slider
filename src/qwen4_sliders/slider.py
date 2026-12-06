@@ -1,9 +1,7 @@
-"""Qwen4 routed sliders on native indexed-attention projections.
+"""Qwen4 routed sliders on native indexed and recurrent attention projections.
 
-The fresh Anima V2 geometry attaches to the query, key, value and output
-linears of each selected attention block. The 30 Gated DeltaNet blocks keep
-their native recurrence. Legacy exports use the original output-routed q/o
-projection and their recorded layer selection.
+Fresh adapters bind Q/K/V/O through the host's native projections in both
+block types. Legacy exports carry the original output-routed q/o placement.
 """
 from __future__ import annotations
 
@@ -17,7 +15,7 @@ from particle_sliders.anima_v2 import (
     ALPHA, PARTICLES as N_PARTICLES, PARTICLE_DIM, PROFILE, RANK, Cycle28Branch, shared_particles,
 )
 
-from .arch import published_plan
+from .arch import projection_paths, published_plan
 
 BACKEND = "qwen4_35b_a3b"
 LEGACY_PARTICLES = 128
@@ -81,17 +79,17 @@ class _BoundForward:
         return output + float(self.slider.multiplier) * change
 
 
-def _resolve_layers(layers, plan):
+def _resolve_layers(layers, plan, *, legacy=False):
     if layers == "last":
         return (plan.last_attention_layer,)
+    available = plan.full_attention if legacy else tuple(range(plan.num_layers))
     if layers == "all":
-        return plan.full_attention
+        return available
     resolved = tuple(sorted({int(i) for i in layers}))
-    bad = [i for i in resolved if i not in plan.full_attention]
+    bad = [i for i in resolved if i not in available]
     if bad:
         raise ValueError(
-            f"layers {bad} are not full-attention layers; "
-            f"Qwen4 attention lives at {list(plan.full_attention)}"
+            f"layers {bad} are outside this Qwen4 binding: {list(available)}"
         )
     if not resolved:
         raise ValueError("at least one attention layer must be bound")
@@ -99,7 +97,7 @@ def _resolve_layers(layers, plan):
 
 
 class Slider(nn.Module):
-    """Attach shared-bank branches to Qwen4 indexed attention."""
+    """Attach shared-bank branches to the selected native decoder layers."""
 
     def __init__(self, text_tower, layers=None, rank=None, alpha=ALPHA, *, formulation=PROFILE):
         super().__init__()
@@ -118,14 +116,13 @@ class Slider(nn.Module):
             )
         if layers is None:
             layers = "all" if formulation else "last"
-        self.bound_layers = _resolve_layers(layers, plan)
-        first_host = text_tower.layers[self.bound_layers[0]].self_attn.q_proj
+        self.bound_layers = _resolve_layers(layers, plan, legacy=formulation is None)
+        first_paths = projection_paths(self.bound_layers[0])
+        first_host = text_tower.layers[self.bound_layers[0]].get_submodule(first_paths[0])
         if formulation:
             self.particles = shared_particles(device=first_host.weight.device)
-            names = ("q_proj", "k_proj", "v_proj", "o_proj")
         else:
             self.particles = nn.Parameter(torch.randn(LEGACY_PARTICLES, PARTICLE_DIM, device=first_host.weight.device))
-            names = ("q_proj", "o_proj")
         self.projections = nn.ModuleDict()
         self._attached = []
         self.multiplier: float = 1.0
@@ -135,9 +132,11 @@ class Slider(nn.Module):
         object.__setattr__(self, "_tower", text_tower)
         try:
             for layer_index in self.bound_layers:
-                attention = text_tower.layers[layer_index].self_attn
-                for name in names:
-                    host = getattr(attention, name)
+                layer = text_tower.layers[layer_index]
+                paths = projection_paths(layer_index) if formulation else ("self_attn.q_proj", "self_attn.o_proj")
+                for path in paths:
+                    name = path.rsplit(".", 1)[-1]
+                    host = layer.get_submodule(path)
                     if type(host) is not nn.Linear or getattr(host, "_qwen4_slider", None) is not None:
                         raise ValueError(
                             f"layer {layer_index} {name} is not an unbound nn.Linear"

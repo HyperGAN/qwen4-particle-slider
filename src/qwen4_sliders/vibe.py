@@ -10,7 +10,7 @@ from particle_sliders_vibe.text_backend import TextBackend, TextGpuLimits, TextR
 from particle_sliders_vibe.text_device import check_resources, memory_gib
 from particle_sliders_vibe.text_model import PROJECTIONS, TextAdapter, TextModel
 
-from .arch import published_plan
+from .arch import projection_paths, published_plan
 from .quantize import INDEX, PRECISION
 
 
@@ -21,7 +21,8 @@ MODEL = "qwen-4-35b-a3b"
 PROTOCOL = "qwen4-last-indexed-attention-v1"
 LAST_LAYER = published_plan().last_attention_layer
 LEGACY_TARGETS = tuple(f"layers.{LAST_LAYER}.self_attn.{name}" for name in PROJECTIONS)
-TARGETS = tuple(f"layers.{i}.self_attn.{name}" for i in published_plan().full_attention for name in PROJECTIONS)
+INDEXED_TARGETS = tuple(f"layers.{i}.{path}" for i in published_plan().full_attention for path in projection_paths(i))
+TARGETS = tuple(f"layers.{i}.{path}" for i in range(published_plan().num_layers) for path in projection_paths(i))
 _LOCK = json.loads(Path(__file__).with_name("model-lock.json").read_text())
 
 
@@ -107,8 +108,12 @@ def load_model(snapshot):
 
 
 class Qwen4AttentionAdapter(TextAdapter):
-    def __init__(self, tower, *, formulation=PROFILE):
-        super().__init__(tower, names=TARGETS if formulation == PROFILE else LEGACY_TARGETS, formulation=formulation)
+    def __init__(self, tower, *, formulation=PROFILE, names=None):
+        allowed = (TARGETS, INDEXED_TARGETS) if formulation == PROFILE else (LEGACY_TARGETS,)
+        selected = allowed[0] if names is None else tuple(names)
+        if selected not in allowed:
+            raise ValueError("Unrecognized native Qwen4 target geometry")
+        super().__init__(tower, names=selected, formulation=formulation)
 
 
 class Qwen4VibeModel(TextModel):
@@ -169,8 +174,13 @@ class Qwen4VibeModel(TextModel):
         args, kwargs = self._training_prefixes[key]
         return self.tower.hyper_connection_mixer(block(*args, **kwargs))[:, -1, :].float()
 
-    def new_adapter(self, key, *, formulation=PROFILE):
-        adapter = Qwen4AttentionAdapter(self.tower, formulation=formulation).to(self.device)
+    def adapter_for_raw(self, key, meta):
+        if not isinstance(meta.get("targets"), list):
+            raise ValueError("Missing Qwen4 projection list")
+        return self.new_adapter(key, formulation=meta.get("formulation"), names=meta["targets"])
+
+    def new_adapter(self, key, *, formulation=PROFILE, names=None):
+        adapter = Qwen4AttentionAdapter(self.tower, formulation=formulation, names=names).to(self.device)
         self.mixer.add(key, adapter)
         return adapter
 
@@ -184,6 +194,7 @@ BACKEND = TextBackend(
     gpu_limits=TextGpuLimits(max_gpu_gib=131, min_gpu_gib=36, max_rss_gib=175, load_headroom_gib=12),
     targets=LEGACY_TARGETS,
     formulation_targets=TARGETS,
+    formulation_target_history=(INDEXED_TARGETS,),
     writer_target="Qwen4-35B-A3B",
     writer_model_env="QWEN4_PROMPT_MODEL",
 )

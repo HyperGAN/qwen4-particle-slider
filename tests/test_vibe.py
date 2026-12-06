@@ -10,7 +10,7 @@ from particle_sliders_vibe.text_workflow import evaluation_plan, prepare_text_pr
 from transformers import Qwen4MoeConfig, Qwen4MoeForConditionalGeneration
 
 from qwen4_sliders.training import build_game, file_sha
-from qwen4_sliders.vibe import BACKEND, LEGACY_TARGETS, MODEL, TARGETS, Qwen4VibeModel
+from qwen4_sliders.vibe import BACKEND, INDEXED_TARGETS, LEGACY_TARGETS, MODEL, TARGETS, Qwen4VibeModel
 
 
 class TinyTokenizer:
@@ -86,7 +86,7 @@ def test_native_last_hidden_particle_fit_and_signed_merge(host, tmp_path):
     with host.mixer.scales({"fresh": 1.0}):
         assert torch.equal(host.response(ids), base)
     assert adapter.names == list(TARGETS)
-    assert len(adapter.branches) == 40 and adapter.particles.shape == (256, 4)
+    assert len(adapter.branches) == 100 and adapter.particles.shape == (256, 4)
     host.mixer.close()
 
     pairs = [dict(prompt="Hi", cue="rhyme", neutral={"tokens": [8, 6, 4]}),
@@ -95,8 +95,10 @@ def test_native_last_hidden_particle_fit_and_signed_merge(host, tmp_path):
     meta = fit(host, freeze_rows(host, pairs), raw, steps=2, horizon=4)
     assert meta["particlegan"] == "0.16.2" and meta["updates"] == 2
     assert meta["formulation"] == "anima-2b-v2"
-    first_attention = host.mixer.adapters["training"].branches[:4]
-    assert any(torch.count_nonzero(branch.up.weight) for branch in first_attention)
+    learned = dict(zip(adapter.names, host.mixer.adapters["training"].branches, strict=True))
+    for path in ("layers.0.linear_attn.in_proj_qkv", "layers.0.linear_attn.out_proj", "layers.3.self_attn.o_proj"):
+        assert torch.count_nonzero(learned[path].up.weight)
+    assert all("linear_attn.in_proj_" not in name or name.endswith("in_proj_qkv") for name in learned)
     with host.mixer.scales({"training": 1.0}):
         trained = host.response(ids)
     host.mixer.close()
@@ -118,18 +120,46 @@ def test_native_last_hidden_particle_fit_and_signed_merge(host, tmp_path):
         torch.testing.assert_close(host.response(ids), equivalent_response)
 
 
-def test_pretransfer_vibe_raw_replays_original_last_layer_with_v2_attached(host, tmp_path):
+def test_recurrent_placement_preserves_native_cached_decode(host):
+    ids = host.encode("Cache")
+    mask = torch.ones_like(ids)
+
+    @torch.no_grad()
+    def decode():
+        prefix = host.model(input_ids=ids[:, :-1], attention_mask=mask[:, :-1], use_cache=True)
+        result = host.model(input_ids=ids[:, -1:], attention_mask=mask, past_key_values=prefix.past_key_values,
+                            use_cache=True, logits_to_keep=1)
+        return result.logits[:, -1]
+
+    base = decode()
+    adapter = host.new_adapter("effect")
+    with torch.no_grad():
+        for name, branch in zip(adapter.names, adapter.branches, strict=True):
+            if name.startswith("layers.0.linear_attn."):
+                branch.up.weight.fill_(0.25)
+    with host.mixer.scales({"effect": 0.0}):
+        torch.testing.assert_close(decode(), base, rtol=0, atol=0)
+    with host.mixer.scales({"effect": 1.0}):
+        changed = decode()
+    assert torch.isfinite(changed).all() and not torch.equal(changed, base)
+
+
+@pytest.mark.parametrize("paired", [False, True], ids=["legacy-final-block", "v2-indexed-blocks"])
+def test_historical_vibe_placement_replays_with_current_adapter(host, tmp_path, paired):
+    from particle_sliders.anima_v2 import PROFILE, geometry
     from safetensors.torch import save_file
 
-    legacy = host.new_adapter("source", formulation=None)
+    names = INDEXED_TARGETS if paired else LEGACY_TARGETS
+    source = host.new_adapter("source", formulation=PROFILE if paired else None, names=names)
     with torch.no_grad():
-        for branch in legacy.branches:
+        for branch in source.branches:
             branch.up.weight.fill_(0.05)
-    assert tuple(legacy.names) == LEGACY_TARGETS and legacy.particles.shape == (128, 4)
-    meta = dict(format="text-vibe-routed-v2", identity=host.identity, targets=list(LEGACY_TARGETS),
+    meta = dict(format="text-vibe-routed-v2", identity=host.identity, targets=list(names),
                 weights="raw", ema_decay=None, particlegan="0.16.0")
-    raw = tmp_path / "pretransfer.safetensors"
-    save_file(legacy.state_dict(), raw, metadata={"text_vibe": json.dumps(meta)})
+    if paired:
+        meta.update(format="text-vibe-anima-2b-v2", formulation=PROFILE, geometry=geometry(), particlegan="0.16.2")
+    raw = tmp_path / "historical.safetensors"
+    save_file(source.state_dict(), raw, metadata={"text_vibe": json.dumps(meta)})
     ids = host.encode("Hi")
     with host.mixer.scales({"source": 1.0}):
         expected = host.response(ids)
@@ -137,6 +167,11 @@ def test_pretransfer_vibe_raw_replays_original_last_layer_with_v2_attached(host,
     host.new_adapter("fresh")
     host.load_adapter("loaded", raw)
     with host.mixer.scales({"fresh": 0.0, "loaded": 1.0}):
+        torch.testing.assert_close(host.response(ids), expected, rtol=0, atol=0)
+    dest = tmp_path / "historical-union.safetensors"
+    merge(dict(model=MODEL, sources=[dict(path=raw, weight=0.5), dict(path=raw, weight=0.5)], output=dest))
+    host.load_adapter("union", dest)
+    with host.mixer.scales({"union": 1.0}):
         torch.testing.assert_close(host.response(ids), expected, rtol=0, atol=0)
 
 
@@ -148,7 +183,7 @@ def test_paired_prompt_game_preserves_the_generator_gradient(host, tmp_path):
                    rates=dict(lr=0.00075, d_lr_mult=12., prior_lr_mult=40.))
     game, slider = build_game(model=host.model, tokenizer=host.tokenizer, options=options)
     try:
-        assert len(slider.projections) == 40
+        assert len(slider.projections) == 100
         assert game.initialization["formulation"] == "anima-2b-v2"
         game.step()
         assert game.completed_steps == 1

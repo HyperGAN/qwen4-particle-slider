@@ -13,12 +13,13 @@ this README describes what the project does and where its edges are.
 
 ## Where the sliders attach
 
-Qwen4's decoder has 30 Gated DeltaNet layers and 10 indexed-attention layers at indices
-3, 7, 11, 15, 19, 23, 27, 31, 35 and 39. Fresh adapters attach to the query, key, value
-and output projections of all ten indexed-attention layers. The paired-prompt experiment
-also accepts an explicit selection of indexed-attention layers. Older Vibe adapters
-reload the four paths they originally used at layer 39. Fresh adapters and strength 0
-preserve the base output. See [the binding design](docs/DESIGN.md).
+Fresh adapters attach to 100 native linears across all 40 decoder layers.
+Ten indexed-attention blocks expose four separate Q/K/V/O projections each.
+Thirty Gated DeltaNet blocks expose a fused Q/K/V projection and an output projection
+each. Their separate time, decay and output gates and their recurrent state use the
+original model operations. Old adapters reload their recorded placements, including
+four sites at layer 39 and the 40-site indexed-attention geometry. See
+[the binding design](docs/DESIGN.md).
 
 ## Training
 

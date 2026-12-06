@@ -21,39 +21,29 @@ Facts read from the published `Qwen/Qwen4-35B-A3B` `config.json`
 
 ## Binding decisions
 
-Fresh Vibe and paired-prompt runs use the shared cycle28 input-routed
-branch. All ten indexed-attention blocks contribute Q, K, V and O projections
-to one 256×4 bank. The branch rank is 16, its MLP width is 96 and its alpha
-is 8. The gated Q projection keeps its full native output dimension. The
-Qwen4 chat tokenizer formats both teacher and student prompts with thinking
-disabled. Strength zero skips the adapter, and the fresh up-projections
-start at zero.
+Fresh Vibe and paired-prompt runs use one shared 256×4 particle bank across
+all 40 decoder layers. Each cycle28 branch uses rank 16, MLP width 96 and
+alpha 8. Strength zero bypasses the branch. The fresh up-projections start at
+zero. Qwen4's chat tokenizer formats teacher and student prompts with thinking
+disabled.
 
-Vibe identifies pre-transfer RAW artifacts from their original metadata and
-loads their four rank-8 projections at layer 39. The standalone experiment
-also supports explicit indexed-attention subsets. Its original q/o-only
-exports reload at the layer indices, rank and alpha in their JSON sidecar.
+| Decoder block | Blocks | Native paths per block | Branches |
+| --- | ---: | --- | ---: |
+| Indexed attention | 10 | `self_attn.{q_proj,k_proj,v_proj,o_proj}` | 40 |
+| Gated DeltaNet | 30 | `linear_attn.{in_proj_qkv,out_proj}` | 60 |
 
-## Open question: sliders on the DeltaNet layers
+In a recurrent block the routed branch edits the output of the fused Q/K/V
+linear using its native input. The original causal depthwise convolution
+processes that output and splits its channels as Q, K and V. The host applies
+the original time/decay and norm gates and the DeltaNet update before
+`out_proj`. This placement leaves `in_proj_a`, `in_proj_b`, `in_proj_z`,
+the convolution and the recurrent cache under the frozen host's ownership.
+The indexed query projection retains Qwen4's usual joint query/gate width.
 
-30 of 40 layers are Gated DeltaNet. They have no q_proj/o_proj; their
-analogous surfaces are the linear-attention projections (in/q/k/v and
-the output/gate projections of the recurrent mixer). Whether a routed
-particle projection belongs there — and on which surface — is a real
-design question this repo deliberately does **not** answer by
-invention:
-
-- The house pattern is defined on attention projections; transplanting
-  it onto a recurrent mixer's internals changes what the delta means
-  (the DeltaNet state is carried across positions, so a per-position
-  increment interacts with the recurrence, not just the local output).
-- A behaviour generated mostly in the DeltaNet layers may be
-  unreachable from the 10 attention layers alone; that is an empirical
-  question a first `last` vs `all` comparison informs.
-
-Until that is decided on evidence, the binding rejects non-attention
-layers with an explicit error rather than silently attaching somewhere
-approximate.
+Vibe recreates historical rank-8 final-block adapters and rank-16 adapters
+trained on the ten indexed blocks using the target list in their RAW or merged
+archive. The standalone experiment accepts subsets of decoder layers and
+reloads each sidecar's layer indices, rank and alpha.
 
 ## Training
 

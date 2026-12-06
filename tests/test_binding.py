@@ -1,14 +1,13 @@
 """CPU contract tests for the Qwen4 binding, template-style.
 
-The toy tower uses two directly connected linear layers as surrogates
-for the gated q projection and the attention output projection. DeltaNet
-layers are bare modules, as they carry no q/o projections to bind.
+Small native-shaped Qwen4 projection fixtures exercise indexing and
+Gated DeltaNet QKV/output binding without allocating a checkpoint.
 """
 import pytest
 import torch
 from torch import nn
 
-from qwen4_sliders.arch import FULL_ATTENTION_LAYERS, published_plan
+from qwen4_sliders.arch import FULL_ATTENTION_LAYERS, projection_paths
 from qwen4_sliders.slider import Slider
 
 
@@ -23,6 +22,10 @@ def make_tower():
             attn.v_proj = nn.Linear(16, 8, bias=False).requires_grad_(False)
             attn.o_proj = nn.Linear(32, 16, bias=False).requires_grad_(False)
             layer.self_attn = attn
+        else:
+            layer.linear_attn = nn.Module()
+            layer.linear_attn.in_proj_qkv = nn.Linear(16, 48, bias=False).requires_grad_(False)
+            layer.linear_attn.out_proj = nn.Linear(16, 16, bias=False).requires_grad_(False)
         layers.append(layer)
     tower = nn.Module()
     tower.layers = nn.ModuleList(layers)
@@ -39,12 +42,13 @@ def test_fresh_geometry_binds_every_native_qkvo_input():
     slider = Slider(tower)
     try:
         assert slider.particles.shape == (256, 4)
-        assert len(slider.projections) == 40
-        assert slider.bound_layers == FULL_ATTENTION_LAYERS
+        assert len(slider.projections) == 100
+        assert slider.bound_layers == tuple(range(40))
         assert sum(p is slider.particles for p in slider.parameters()) == 1
-        for i in FULL_ATTENTION_LAYERS:
-            for name in ("q_proj", "k_proj", "v_proj", "o_proj"):
-                host = getattr(tower.layers[i].self_attn, name)
+        for i in range(40):
+            for path in projection_paths(i):
+                name = path.rsplit(".", 1)[-1]
+                host = tower.layers[i].get_submodule(path)
                 branch = slider.projections[f"layer{i}_{name}"]
                 assert branch.down.in_features == host.in_features
                 assert branch.up.out_features == host.out_features
@@ -104,15 +108,15 @@ def test_fresh_slider_is_identity_and_strength_zero_is_bit_exact():
         assert not hasattr(attn.q_proj, "_qwen4_slider")
 
 
-def test_explicit_layer_choice_and_deltanet_rejection():
+def test_explicit_layer_choice_and_legacy_deltanet_rejection():
     tower = make_tower()
-    slider = Slider(tower, layers=[7, 3])
+    slider = Slider(tower, layers=[7, 3, 4])
     try:
-        assert slider.bound_layers == (3, 7)
+        assert slider.bound_layers == (3, 4, 7)
     finally:
         slider.close()
     with pytest.raises(ValueError):
-        Slider(make_tower(), layers=[4])  # layer 4 is Gated DeltaNet
+        Slider(make_tower(), layers=[4], formulation=None)  # layer 4 is Gated DeltaNet
     with pytest.raises(ValueError):
         Slider(make_tower(), layers=[])
 
@@ -137,7 +141,7 @@ def test_metadata_reports_binding():
     slider = Slider(make_tower(), layers="all")
     try:
         meta = slider.metadata()
-        assert meta["bound_layers"] == list(published_plan().full_attention)
+        assert meta["bound_layers"] == list(range(40))
         assert meta["n_particles"] == 256 and meta["particle_dim"] == 4
         assert meta["rank"] == 16 and meta["alpha"] == 8.0
     finally:
