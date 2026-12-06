@@ -46,3 +46,5 @@ the pinned base checkpoint. The routed branches run in the native PyTorch
 model when the adapter is active.
 
 [MIT license](LICENSE)
+
+[Qwen4 Kvothe effect leaderboard](docs/leaderboards/kvothe.md)
