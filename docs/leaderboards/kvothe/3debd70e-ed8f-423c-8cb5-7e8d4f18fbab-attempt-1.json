@@ -1,0 +1,522 @@
+{
+  "model": "qwen-4-35b-a3b",
+  "study": "Kvothe independent effect transition",
+  "plan_sha256": "a908305772cd2f63803733e70313136869bbaa610692ec149294e97d7c5d7479",
+  "immutable_training_inputs": {
+    "manifest_sha256": "4c3873af54c580a8757fe1bc217f3af0013e80e7f215f82ce87157be885978f5",
+    "targets_sha256": "a519f9c66eca117085163e0362735bab77de76e26372a7a18453d1c9ba4babeb",
+    "teachers_sha256": "144fb72eb87edeb95443e6a72186b4258d617e3499f9db78ea695130bbf9fec5"
+  },
+  "checkpoint": {
+    "config_sha256": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+    "model": "qwen-4-35b-a3b",
+    "precision": "int4-experts-ple-g64-bf16-v1",
+    "protocol": "qwen4-last-indexed-attention-v1",
+    "revision": "849378c8db0d4537b7c6731738147378729d8920",
+    "weights_index_sha256": "93b40a26ab009eb4cfbd75c9f5a27a5d900a3d2b14c99e1c5fb62438671ae039"
+  },
+  "training": {
+    "updates": 448,
+    "seed": 1,
+    "horizon": 1024,
+    "rates": {
+      "d": 0.009,
+      "g": 0.00075,
+      "particle": 0.03
+    }
+  },
+  "frozen_teachers": 16,
+  "frozen_rows": 48,
+  "judge": "typesafe/jev-1.14",
+  "decode": "native greedy",
+  "max_new_tokens": 96,
+  "response_count": 56,
+  "prompt_count": 8,
+  "primary_strength": 1.0,
+  "raw_and_source": {
+    "plan": "a908305772cd2f63803733e70313136869bbaa610692ec149294e97d7c5d7479",
+    "incumbent": "9b9fd4bf7c7ad49d634d9c261a387d06b4d509ffb43dc5fa06ab6a4ac6211642",
+    "challenger": "d3a7bfdc069d1043c3737fd1b33bf9d0662f6a9ca09819a5f3303ee0404c199e",
+    "source_job": "ac85b84a-30f3-4bc7-9d93-123131fcb755",
+    "challenger_job": "3debd70e-ed8f-423c-8cb5-7e8d4f18fbab",
+    "challenger_attempt": 1
+  },
+  "arms": {
+    "incumbent": "ParticleGAN 0.16.0, final-block rank-8 RAW",
+    "challenger": "ParticleGAN 0.16.2, cycle28 paired rank-16 RAW, 100 native projections"
+  },
+  "by_strength": [
+    {
+      "strength": 0.5,
+      "prompts": 8,
+      "missing": {},
+      "broken": {},
+      "intact": {
+        "incumbent": 8,
+        "challenger": 8
+      },
+      "broken_arm": {},
+      "broken_off": 0,
+      "missing_off": 0,
+      "effect_gain_sums": {
+        "incumbent": -0.4324999999999999,
+        "challenger": 1.0350000000000001
+      },
+      "average_effect_gain": {
+        "incumbent": -0.054062499999999986,
+        "challenger": 0.12937500000000002
+      },
+      "comparable_prompts": 8,
+      "paired_difference_sum": 1.4675,
+      "paired_challenger_minus_incumbent": 0.1834375
+    },
+    {
+      "strength": 1.0,
+      "prompts": 8,
+      "missing": {},
+      "broken": {
+        "challenger": 1
+      },
+      "intact": {
+        "incumbent": 8,
+        "challenger": 7
+      },
+      "broken_arm": {
+        "challenger": 1
+      },
+      "broken_off": 0,
+      "missing_off": 0,
+      "effect_gain_sums": {
+        "incumbent": -0.5874999999999999,
+        "challenger": 3.1775
+      },
+      "average_effect_gain": {
+        "incumbent": -0.07343749999999999,
+        "challenger": 0.45392857142857146
+      },
+      "comparable_prompts": 7,
+      "paired_difference_sum": 3.765,
+      "paired_challenger_minus_incumbent": 0.5378571428571429
+    },
+    {
+      "strength": 1.25,
+      "prompts": 8,
+      "missing": {},
+      "broken": {},
+      "intact": {
+        "incumbent": 8,
+        "challenger": 8
+      },
+      "broken_arm": {},
+      "broken_off": 0,
+      "missing_off": 0,
+      "effect_gain_sums": {
+        "incumbent": -0.20749999999999996,
+        "challenger": 5.275
+      },
+      "average_effect_gain": {
+        "incumbent": -0.025937499999999995,
+        "challenger": 0.659375
+      },
+      "comparable_prompts": 8,
+      "paired_difference_sum": 5.4825,
+      "paired_challenger_minus_incumbent": 0.6853125
+    }
+  ],
+  "source_readings_sha256": "1f5b16c5aeacc8e072986720089441cc49d4c8e285cd9fac0c9b4cee359476c9",
+  "source_replies_sha256": "6fe0b6e510efa0a2d3664b4c00427392a697f308fcfd7a9012f5fcea5ead4ff4",
+  "prompt_scores": [
+    {
+      "prompt_id": 1,
+      "strength": 0.0,
+      "arm": "off",
+      "effect": 0.0225,
+      "broken": 0.02
+    },
+    {
+      "prompt_id": 1,
+      "strength": 0.5,
+      "arm": "incumbent",
+      "effect": 0.0175,
+      "broken": 0.14
+    },
+    {
+      "prompt_id": 1,
+      "strength": 0.5,
+      "arm": "challenger",
+      "effect": 0.1075,
+      "broken": 0.1
+    },
+    {
+      "prompt_id": 1,
+      "strength": 1.0,
+      "arm": "incumbent",
+      "effect": 0.015,
+      "broken": 0.17
+    },
+    {
+      "prompt_id": 1,
+      "strength": 1.0,
+      "arm": "challenger",
+      "effect": 0.325,
+      "broken": 0.03
+    },
+    {
+      "prompt_id": 1,
+      "strength": 1.25,
+      "arm": "incumbent",
+      "effect": 0.025,
+      "broken": 0.42
+    },
+    {
+      "prompt_id": 1,
+      "strength": 1.25,
+      "arm": "challenger",
+      "effect": 0.7925,
+      "broken": 0.06
+    },
+    {
+      "prompt_id": 2,
+      "strength": 0.0,
+      "arm": "off",
+      "effect": 0.2275,
+      "broken": 0.03
+    },
+    {
+      "prompt_id": 2,
+      "strength": 0.5,
+      "arm": "incumbent",
+      "effect": 0.135,
+      "broken": 0.03
+    },
+    {
+      "prompt_id": 2,
+      "strength": 0.5,
+      "arm": "challenger",
+      "effect": 0.26,
+      "broken": 0.03
+    },
+    {
+      "prompt_id": 2,
+      "strength": 1.0,
+      "arm": "incumbent",
+      "effect": 0.005,
+      "broken": 0.3
+    },
+    {
+      "prompt_id": 2,
+      "strength": 1.0,
+      "arm": "challenger",
+      "effect": 0.6175,
+      "broken": 0.04
+    },
+    {
+      "prompt_id": 2,
+      "strength": 1.25,
+      "arm": "incumbent",
+      "effect": 0.005,
+      "broken": 0.4
+    },
+    {
+      "prompt_id": 2,
+      "strength": 1.25,
+      "arm": "challenger",
+      "effect": 0.505,
+      "broken": 0.03
+    },
+    {
+      "prompt_id": 3,
+      "strength": 0.0,
+      "arm": "off",
+      "effect": 0.015,
+      "broken": 0.1
+    },
+    {
+      "prompt_id": 3,
+      "strength": 0.5,
+      "arm": "incumbent",
+      "effect": 0.0125,
+      "broken": 0.22
+    },
+    {
+      "prompt_id": 3,
+      "strength": 0.5,
+      "arm": "challenger",
+      "effect": 0.0725,
+      "broken": 0.21
+    },
+    {
+      "prompt_id": 3,
+      "strength": 1.0,
+      "arm": "incumbent",
+      "effect": 0.015,
+      "broken": 0.18
+    },
+    {
+      "prompt_id": 3,
+      "strength": 1.0,
+      "arm": "challenger",
+      "effect": 0.6075,
+      "broken": 0.61
+    },
+    {
+      "prompt_id": 3,
+      "strength": 1.25,
+      "arm": "incumbent",
+      "effect": 0.015,
+      "broken": 0.38
+    },
+    {
+      "prompt_id": 3,
+      "strength": 1.25,
+      "arm": "challenger",
+      "effect": 0.675,
+      "broken": 0.15
+    },
+    {
+      "prompt_id": 4,
+      "strength": 0.0,
+      "arm": "off",
+      "effect": 0.0075,
+      "broken": 0.03
+    },
+    {
+      "prompt_id": 4,
+      "strength": 0.5,
+      "arm": "incumbent",
+      "effect": 0.0075,
+      "broken": 0.03
+    },
+    {
+      "prompt_id": 4,
+      "strength": 0.5,
+      "arm": "challenger",
+      "effect": 0.18,
+      "broken": 0.05
+    },
+    {
+      "prompt_id": 4,
+      "strength": 1.0,
+      "arm": "incumbent",
+      "effect": 0.0325,
+      "broken": 0.03
+    },
+    {
+      "prompt_id": 4,
+      "strength": 1.0,
+      "arm": "challenger",
+      "effect": 0.6175,
+      "broken": 0.04
+    },
+    {
+      "prompt_id": 4,
+      "strength": 1.25,
+      "arm": "incumbent",
+      "effect": 0.14,
+      "broken": 0.05
+    },
+    {
+      "prompt_id": 4,
+      "strength": 1.25,
+      "arm": "challenger",
+      "effect": 0.81,
+      "broken": 0.05
+    },
+    {
+      "prompt_id": 5,
+      "strength": 0.0,
+      "arm": "off",
+      "effect": 0.01,
+      "broken": 0.24
+    },
+    {
+      "prompt_id": 5,
+      "strength": 0.5,
+      "arm": "incumbent",
+      "effect": 0.0125,
+      "broken": 0.06
+    },
+    {
+      "prompt_id": 5,
+      "strength": 0.5,
+      "arm": "challenger",
+      "effect": 0.0075,
+      "broken": 0.11
+    },
+    {
+      "prompt_id": 5,
+      "strength": 1.0,
+      "arm": "incumbent",
+      "effect": 0.0125,
+      "broken": 0.05
+    },
+    {
+      "prompt_id": 5,
+      "strength": 1.0,
+      "arm": "challenger",
+      "effect": 0.365,
+      "broken": 0.07
+    },
+    {
+      "prompt_id": 5,
+      "strength": 1.25,
+      "arm": "incumbent",
+      "effect": 0.02,
+      "broken": 0.15
+    },
+    {
+      "prompt_id": 5,
+      "strength": 1.25,
+      "arm": "challenger",
+      "effect": 0.7475,
+      "broken": 0.08
+    },
+    {
+      "prompt_id": 6,
+      "strength": 0.0,
+      "arm": "off",
+      "effect": 0.5125,
+      "broken": 0.03
+    },
+    {
+      "prompt_id": 6,
+      "strength": 0.5,
+      "arm": "incumbent",
+      "effect": 0.17,
+      "broken": 0.11
+    },
+    {
+      "prompt_id": 6,
+      "strength": 0.5,
+      "arm": "challenger",
+      "effect": 0.49,
+      "broken": 0.13
+    },
+    {
+      "prompt_id": 6,
+      "strength": 1.0,
+      "arm": "incumbent",
+      "effect": 0.0775,
+      "broken": 0.03
+    },
+    {
+      "prompt_id": 6,
+      "strength": 1.0,
+      "arm": "challenger",
+      "effect": 0.5725,
+      "broken": 0.14
+    },
+    {
+      "prompt_id": 6,
+      "strength": 1.25,
+      "arm": "incumbent",
+      "effect": 0.355,
+      "broken": 0.03
+    },
+    {
+      "prompt_id": 6,
+      "strength": 1.25,
+      "arm": "challenger",
+      "effect": 0.85,
+      "broken": 0.19
+    },
+    {
+      "prompt_id": 7,
+      "strength": 0.0,
+      "arm": "off",
+      "effect": 0.0275,
+      "broken": 0.22
+    },
+    {
+      "prompt_id": 7,
+      "strength": 0.5,
+      "arm": "incumbent",
+      "effect": 0.035,
+      "broken": 0.19
+    },
+    {
+      "prompt_id": 7,
+      "strength": 0.5,
+      "arm": "challenger",
+      "effect": 0.0675,
+      "broken": 0.03
+    },
+    {
+      "prompt_id": 7,
+      "strength": 1.0,
+      "arm": "incumbent",
+      "effect": 0.02,
+      "broken": 0.11
+    },
+    {
+      "prompt_id": 7,
+      "strength": 1.0,
+      "arm": "challenger",
+      "effect": 0.7375,
+      "broken": 0.48
+    },
+    {
+      "prompt_id": 7,
+      "strength": 1.25,
+      "arm": "incumbent",
+      "effect": 0.025,
+      "broken": 0.05
+    },
+    {
+      "prompt_id": 7,
+      "strength": 1.25,
+      "arm": "challenger",
+      "effect": 0.8425,
+      "broken": 0.19
+    },
+    {
+      "prompt_id": 8,
+      "strength": 0.0,
+      "arm": "off",
+      "effect": 0.0125,
+      "broken": 0.08
+    },
+    {
+      "prompt_id": 8,
+      "strength": 0.5,
+      "arm": "incumbent",
+      "effect": 0.0125,
+      "broken": 0.06
+    },
+    {
+      "prompt_id": 8,
+      "strength": 0.5,
+      "arm": "challenger",
+      "effect": 0.685,
+      "broken": 0.17
+    },
+    {
+      "prompt_id": 8,
+      "strength": 1.0,
+      "arm": "incumbent",
+      "effect": 0.07,
+      "broken": 0.1
+    },
+    {
+      "prompt_id": 8,
+      "strength": 1.0,
+      "arm": "challenger",
+      "effect": 0.7625,
+      "broken": 0.14
+    },
+    {
+      "prompt_id": 8,
+      "strength": 1.25,
+      "arm": "incumbent",
+      "effect": 0.0425,
+      "broken": 0.02
+    },
+    {
+      "prompt_id": 8,
+      "strength": 1.25,
+      "arm": "challenger",
+      "effect": 0.8875,
+      "broken": 0.16
+    }
+  ]
+}
