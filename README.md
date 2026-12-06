@@ -32,9 +32,11 @@ continuation position contributes one native hidden vector. Training writes RAW 
 and selects strength on held-out replies. KL divergence and hidden-state distances are
 evaluation diagnostics.
 
-CPU tests cover native Qwen4 architecture fitting, checkpoint reload and signed merge
-using a small synthetic model. A full-checkpoint run and held-out style qualification
-are pending. See [installation and hardware](INSTALL.md).
+A two-update Studio-backend smoke test on the pretrained 35B INT4 checkpoint
+updated all 100 native projections. Reloaded RAW weights reproduced the trained
+response and the unmodified response bit-for-bit at strengths one and zero.
+The test used two training prompts. Held-out style quality remains unmeasured.
+See the [checkpoint, settings and RAW digest](docs/qwen4-cycle28-35b-int4-proof.json).
 
 ## Merging and deployment
 
