@@ -53,6 +53,29 @@ def load_export(path):
     return tensors, metadata
 
 
+def bind_export(tower, path):
+    """Restore a current or legacy standalone sidecar on its recorded native layers."""
+    tensors, metadata = load_export(path)
+    slider = Slider(tower, layers=metadata["bound_layers"], rank=metadata["rank"],
+                    alpha=metadata["alpha"], formulation=metadata.get("formulation"))
+    try:
+        if metadata != slider.metadata():
+            raise ValueError("Export geometry differs from the bound native projections")
+        parameters = dict(slider.named_parameters())
+        if parameters.keys() != tensors.keys():
+            raise ValueError("Export has a different set of named parameters")
+        with torch.no_grad():
+            for name, param in parameters.items():
+                value = tensors[name]
+                if value.shape != param.shape or value.dtype != torch.float32 or not value.isfinite().all():
+                    raise ValueError(f"Invalid native export tensor {name}")
+                param.copy_(value)
+        return slider
+    except BaseException:
+        slider.close()
+        raise
+
+
 def merge_exports(sources, out_path) -> Path:
     """Blend exports: ``sources`` is a list of (path, signed_scale).
 

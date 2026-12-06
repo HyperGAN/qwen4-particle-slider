@@ -5,12 +5,12 @@ import pytest
 import torch
 from particle_sliders_vibe.text_backend import text_backend
 from particle_sliders_vibe.text_merge import merge
-from particle_sliders_vibe.text_model import PG_VERSION, fit, freeze_rows, text_recipe
+from particle_sliders_vibe.text_model import fit, freeze_rows, text_recipe
 from particle_sliders_vibe.text_workflow import evaluation_plan, prepare_text_prompts
 from transformers import Qwen4MoeConfig, Qwen4MoeForConditionalGeneration
 
 from qwen4_sliders.training import build_game, file_sha
-from qwen4_sliders.vibe import BACKEND, MODEL, TARGETS, Qwen4VibeModel
+from qwen4_sliders.vibe import BACKEND, LEGACY_TARGETS, MODEL, TARGETS, Qwen4VibeModel
 
 
 class TinyTokenizer:
@@ -86,14 +86,17 @@ def test_native_last_hidden_particle_fit_and_signed_merge(host, tmp_path):
     with host.mixer.scales({"fresh": 1.0}):
         assert torch.equal(host.response(ids), base)
     assert adapter.names == list(TARGETS)
+    assert len(adapter.branches) == 40 and adapter.particles.shape == (256, 4)
     host.mixer.close()
 
     pairs = [dict(prompt="Hi", cue="rhyme", neutral={"tokens": [8, 6, 4]}),
              dict(prompt="Bye", cue="poem", neutral={"tokens": [9, 4, 5]})]
     raw = tmp_path / "slider.safetensors"
     meta = fit(host, freeze_rows(host, pairs), raw, steps=2, horizon=4)
-    assert meta["particlegan"] == PG_VERSION and meta["updates"] == 2
-    assert any(torch.count_nonzero(branch.up.weight) for branch in host.mixer.adapters["training"].branches)
+    assert meta["particlegan"] == "0.16.2" and meta["updates"] == 2
+    assert meta["formulation"] == "anima-2b-v2"
+    first_attention = host.mixer.adapters["training"].branches[:4]
+    assert any(torch.count_nonzero(branch.up.weight) for branch in first_attention)
     with host.mixer.scales({"training": 1.0}):
         trained = host.response(ids)
     host.mixer.close()
@@ -115,17 +118,54 @@ def test_native_last_hidden_particle_fit_and_signed_merge(host, tmp_path):
         torch.testing.assert_close(host.response(ids), equivalent_response)
 
 
+def test_pretransfer_vibe_raw_replays_original_last_layer_with_v2_attached(host, tmp_path):
+    from safetensors.torch import save_file
+
+    legacy = host.new_adapter("source", formulation=None)
+    with torch.no_grad():
+        for branch in legacy.branches:
+            branch.up.weight.fill_(0.05)
+    assert tuple(legacy.names) == LEGACY_TARGETS and legacy.particles.shape == (128, 4)
+    meta = dict(format="text-vibe-routed-v2", identity=host.identity, targets=list(LEGACY_TARGETS),
+                weights="raw", ema_decay=None, particlegan="0.16.0")
+    raw = tmp_path / "pretransfer.safetensors"
+    save_file(legacy.state_dict(), raw, metadata={"text_vibe": json.dumps(meta)})
+    ids = host.encode("Hi")
+    with host.mixer.scales({"source": 1.0}):
+        expected = host.response(ids)
+    host.mixer.close()
+    host.new_adapter("fresh")
+    host.load_adapter("loaded", raw)
+    with host.mixer.scales({"fresh": 0.0, "loaded": 1.0}):
+        torch.testing.assert_close(host.response(ids), expected, rtol=0, atol=0)
+
+
 def test_paired_prompt_game_preserves_the_generator_gradient(host, tmp_path):
     cohort = tmp_path / "pairs.json"
     cohort.write_text(json.dumps([dict(neutral="a", positive="aa"), dict(neutral="b", positive="bb")]))
     options = dict(model_dir="fixture", device="cpu", training_file=str(cohort),
                    training_sha256=file_sha(cohort), steps=4, seed=3, batch=2,
-                   rates=dict(lr=0.00075, d_lr_mult=12., prior_lr_mult=40.), layers="last")
+                   rates=dict(lr=0.00075, d_lr_mult=12., prior_lr_mult=40.))
     game, slider = build_game(model=host.model, tokenizer=host.tokenizer, options=options)
     try:
+        assert len(slider.projections) == 40
+        assert game.initialization["formulation"] == "anima-2b-v2"
         game.step()
         assert game.completed_steps == 1
         assert any(torch.count_nonzero(projection.up.weight) for projection in slider.projections.values())
+        full = game.state_dict()
+        assert full["config"]["pg_version"] == "0.16.2"
+        expected_row = game.step()
+        learned = {n: p.detach().clone() for n, p in slider.named_parameters()}
+    finally:
+        slider.close()
+
+    resumed, slider = build_game(model=host.model, tokenizer=host.tokenizer, options=options, checkpoint=full)
+    try:
+        assert resumed.completed_steps == 1 and resumed.initialization is None
+        assert resumed.step()["g_loss"] == expected_row["g_loss"]
+        for name, parameter in slider.named_parameters():
+            torch.testing.assert_close(parameter.detach(), learned[name], rtol=0, atol=0)
     finally:
         slider.close()
 
@@ -168,7 +208,7 @@ def test_int4_checkpoint_keeps_ngram_and_particle_fit_on_cuda(tmp_path):
         rows = freeze_rows(host, [dict(prompt="Hi", cue="poem", neutral={"tokens": [8, 6, 4]})])
         raw = tmp_path / "slider.safetensors"
         meta = fit(host, rows, raw, steps=2, horizon=4)
-        assert meta["particlegan"] == PG_VERSION and meta["updates"] == 2
+        assert meta["particlegan"] == "0.16.2" and meta["updates"] == 2
         assert any(torch.count_nonzero(branch.up.weight) for branch in host.mixer.adapters["training"].branches)
         host.mixer.close()
         host.load_adapter("trained", raw)

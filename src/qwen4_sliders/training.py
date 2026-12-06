@@ -1,32 +1,21 @@
 """ParticleGAN training wiring for Qwen4 sliders (production core).
 
-House rule, without exception: **sliders are trained with ParticleGAN** —
-a conditional GAN (critic + generator, stock recipe) that matches state
-distributions adversarially through Particle Sliders Core. MSE / KL /
-cosine regression losses are evaluation diagnostics, never training
-objectives; a training loop containing one is the wrong implementation.
-
-The game, mirroring ``inkling-particle-slider``'s backend shape:
-
-- **Response** = the frozen base model's final-token last hidden state
-  (continuous vector, width 2048) for a prompt, with the slider at
-  strength one on the generated side.
-- **Real** samples come from the target-behaviour prompts, **generated**
-  samples from the neutral prompts with the slider attached; the critic
-  separates them and the slider (the only trainable base-side parameters,
-  plus the shared bank) learns until it cannot.
-- Critic, conditions, initialization and the FULL packet lifecycle are
-  the core's; this module validates the run configuration and assembles
-  the game. It requires the pinned production environment
-  (ParticleGAN and Particle Sliders Core 0.16.0). For training from a
-  phrase, use the shared Vibe workflow.
+The stock unified_v17 game receives one target/neutral pair of native
+final-token hidden states per prompt. Its critic evaluates both responses
+in the same learned pair encoder. The 35B backbone stays frozen.
 """
 from __future__ import annotations
 
 import json
 from hashlib import sha256
+from importlib.metadata import version
 from math import isfinite
 from pathlib import Path
+
+from particle_sliders.anima_v2 import (
+    PG_VERSION as PARTICLEGAN_VERSION, PRESET, PROFILE, RESPONSE_SCALE, SIGMA,
+    PairedFormCritic, geometry, initialize_fresh, pair_condition,
+)
 
 from .arch import MODEL_REPO
 from .slider import BACKEND, Slider
@@ -34,13 +23,10 @@ from .slider import BACKEND, Slider
 __all__ = ["BACKEND", "build_game", "describe_run", "validate_options"]
 
 CORE_VERSION = "0.16.0"
-PARTICLEGAN_VERSION = "0.16.0"
 
 
 def _require_core():
     try:
-        from importlib.metadata import version
-
         import particle_sliders  # noqa: F401
         import particlegan  # noqa: F401
     except ImportError as error:
@@ -67,9 +53,9 @@ def validate_options(options: dict) -> None:
     """Exact-shape validation for a training run, template-style."""
     expected = {
         "model_dir", "device", "training_file", "training_sha256",
-        "steps", "seed", "batch", "rates", "layers",
+        "steps", "seed", "batch", "rates",
     }
-    if set(options) != expected:
+    if set(options) - {"layers"} != expected:
         raise ValueError(
             "Qwen4 training requires exact model, device, data, budget, "
             "rates and layer fields"
@@ -87,7 +73,7 @@ def validate_options(options: dict) -> None:
     from .arch import published_plan
     from .slider import _resolve_layers
 
-    _resolve_layers(options["layers"], published_plan())
+    _resolve_layers(options.get("layers", "all"), published_plan())
 
 
 def load_rows(training_file):
@@ -95,11 +81,12 @@ def load_rows(training_file):
         return json.load(source)
 
 
-def build_game(*, model, tokenizer, options, rows=None):
+def build_game(*, model, tokenizer, options, rows=None, checkpoint=None):
     """Assemble the ConditionalParticleGAN game for one run.
 
     ``model`` is a loaded ``Qwen4MoeForConditionalGeneration`` (frozen);
-    its text tower receives the slider. Returns the game and attached slider.
+    its text tower receives the slider. A FULL checkpoint restores the game
+    in its original source environment. Returns the game and attached slider.
     Nothing in the training objective is a regression loss: the only
     trainable base-side parameters are the slider's, and they are trained
     by the game's adversarial objective alone.
@@ -107,16 +94,20 @@ def build_game(*, model, tokenizer, options, rows=None):
     _require_core()
     validate_options(options)
 
-    from particlegan import DEFAULT_RECIPE
-    from particle_sliders.audio import AudioResponseCritic, AudioRow, audio_conditions
-    from particle_sliders.engine import ConditionalParticleGAN
+    import torch
+    from particle_sliders.audio import AudioRow
+    from particle_sliders.anima_v2_game import AnimaV2Game
+    from particle_sliders.field_critic import seed_initialization_rng
 
     from .response import HiddenStateResponse
 
     if rows is None:
         rows = load_rows(options["training_file"])
     text_tower = model.eval().requires_grad_(False).model.language_model
-    slider = Slider(text_tower, layers=options["layers"])
+    devices = sorted({p.device.index for p in text_tower.parameters() if p.is_cuda})
+    with torch.random.fork_rng(devices=devices):
+        seed_initialization_rng(options["seed"], devices)
+        slider = Slider(text_tower, layers=options.get("layers", "all"))
     try:
         adapter = HiddenStateResponse(text_tower, tokenizer, slider, model_identity=MODEL_REPO)
         prepared = [
@@ -125,16 +116,29 @@ def build_game(*, model, tokenizer, options, rows=None):
             )
             for row in rows
         ]
-        conditions = audio_conditions(prepared)
-        critic = AudioResponseCritic(text_tower.config.hidden_size, conditions.shape[1]).to(options["device"])
-        game = ConditionalParticleGAN(
+        targets = torch.cat([row.target for row in prepared])
+        neutral = torch.cat([row.neutral for row in prepared])
+        conditions = pair_condition(targets, neutral)
+        with torch.random.fork_rng(devices=devices):
+            seed_initialization_rng(options["seed"], devices)
+            critic = PairedFormCritic(text_tower.config.hidden_size).to(options["device"])
+        initialization = None
+        if checkpoint is None:
+            initialization = initialize_fresh(
+                slider, critic, particles=slider.particles, seed=options["seed"], cohort_id=options["training_sha256"],
+                source_identity=dict(model=MODEL_REPO, layers=list(slider.bound_layers)),
+            )
+        game = AnimaV2Game(
             adapter, prepared, critic, conditions=conditions,
             particles=slider.particles,
-            preset=DEFAULT_RECIPE, optimizer_dense_profile="recipe",
+            preset=PRESET, sigma=SIGMA, response_scale=RESPONSE_SCALE, optimizer_dense_profile="recipe",
             response_domain="continuous_vector", penalty_input_domain="continuous",
             total_steps=options["steps"], seed=options["seed"],
             batch_size=options["batch"], recipe_overrides=options["rates"],
         )
+        if checkpoint is not None:
+            game.load_state_dict(checkpoint)
+        game.initialization = initialization
         return game, slider
     except BaseException:
         slider.close()
@@ -143,15 +147,17 @@ def build_game(*, model, tokenizer, options, rows=None):
 
 def describe_run(options: dict) -> dict:
     """A JSON-serialisable run record header (no secrets, no weights)."""
-    from particlegan import DEFAULT_RECIPE
-
     return {
         "backend": "qwen4_35b_a3b",
         "core": CORE_VERSION,
         "particlegan": PARTICLEGAN_VERSION,
-        "preset": DEFAULT_RECIPE,
+        "preset": PRESET,
+        "formulation": PROFILE,
+        "sigma": SIGMA,
+        "response_scale": RESPONSE_SCALE,
+        "architecture": geometry(),
         "response_domain": "continuous_vector",
-        "layers": options["layers"],
+        "layers": options.get("layers", "all"),
         "steps": options["steps"],
         "seed": options["seed"],
         "training_sha256": options["training_sha256"],

@@ -18,8 +18,10 @@ def make_tower():
         layer = nn.Module()
         if index in FULL_ATTENTION_LAYERS:
             attn = nn.Module()
-            attn.q_proj = nn.Linear(2048, 4096, bias=False).requires_grad_(False)
-            attn.o_proj = nn.Linear(4096, 2048, bias=False).requires_grad_(False)
+            attn.q_proj = nn.Linear(16, 32, bias=False).requires_grad_(False)
+            attn.k_proj = nn.Linear(16, 8, bias=False).requires_grad_(False)
+            attn.v_proj = nn.Linear(16, 8, bias=False).requires_grad_(False)
+            attn.o_proj = nn.Linear(32, 16, bias=False).requires_grad_(False)
             layer.self_attn = attn
         layers.append(layer)
     tower = nn.Module()
@@ -32,27 +34,35 @@ def run_attention(tower, index, inputs):
     return attn.o_proj(attn.q_proj(inputs))
 
 
-def test_bank_geometry_is_shared_128x4():
+def test_fresh_geometry_binds_every_native_qkvo_input():
     tower = make_tower()
-    slider = Slider(tower, layers="all")
+    slider = Slider(tower)
     try:
-        assert slider.particles.shape == (128, 4)
-        assert len(slider.projections) == 20  # 10 layers x (q, o)
-        for projection in slider.projections.values():
-            assert projection.particles is slider.particles
+        assert slider.particles.shape == (256, 4)
+        assert len(slider.projections) == 40
+        assert slider.bound_layers == FULL_ATTENTION_LAYERS
+        assert sum(p is slider.particles for p in slider.parameters()) == 1
+        for i in FULL_ATTENTION_LAYERS:
+            for name in ("q_proj", "k_proj", "v_proj", "o_proj"):
+                host = getattr(tower.layers[i].self_attn, name)
+                branch = slider.projections[f"layer{i}_{name}"]
+                assert branch.down.in_features == host.in_features
+                assert branch.up.out_features == host.out_features
+                assert branch.down.out_features == branch.up.in_features == 16
     finally:
         slider.close()
 
 
-def test_default_binding_is_last_attention_layer_only():
+def test_legacy_binding_is_last_attention_layer_only():
     tower = make_tower()
-    slider = Slider(tower)
+    slider = Slider(tower, formulation=None)
     try:
+        assert slider.particles.shape == (128, 4)
         assert slider.bound_layers == (39,)
         assert set(slider.projections) == {"layer39_q_proj", "layer39_o_proj"}
         # Each paired-prompt branch uses its host projection's output width.
-        assert slider.projections["layer39_q_proj"].width == 4096
-        assert slider.projections["layer39_o_proj"].width == 2048
+        assert slider.projections["layer39_q_proj"].width == 32
+        assert slider.projections["layer39_o_proj"].width == 16
     finally:
         slider.close()
 
@@ -60,7 +70,7 @@ def test_default_binding_is_last_attention_layer_only():
 def test_fresh_slider_is_identity_and_strength_zero_is_bit_exact():
     torch.manual_seed(0)
     tower = make_tower()
-    inputs = torch.randn(2, 3, 2048)
+    inputs = torch.randn(2, 3, 16)
     reference = run_attention(tower, 39, inputs)
     originals = {
         index: (tower.layers[index].self_attn.q_proj.forward,
@@ -110,9 +120,9 @@ def test_explicit_layer_choice_and_deltanet_rejection():
 def test_unbound_layers_are_untouched():
     torch.manual_seed(1)
     tower = make_tower()
-    inputs = torch.randn(1, 2, 2048)
+    inputs = torch.randn(1, 2, 16)
     reference_3 = run_attention(tower, 3, inputs)
-    slider = Slider(tower)  # binds 39 only
+    slider = Slider(tower, layers="last")
     try:
         with torch.no_grad():
             for projection in slider.projections.values():
@@ -128,7 +138,7 @@ def test_metadata_reports_binding():
     try:
         meta = slider.metadata()
         assert meta["bound_layers"] == list(published_plan().full_attention)
-        assert meta["n_particles"] == 128 and meta["particle_dim"] == 4
-        assert meta["rank"] == 8 and meta["alpha"] == 8.0
+        assert meta["n_particles"] == 256 and meta["particle_dim"] == 4
+        assert meta["rank"] == 16 and meta["alpha"] == 8.0
     finally:
         slider.close()

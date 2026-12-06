@@ -1,6 +1,7 @@
 """Last-hidden-state adapter for the paired-prompt ParticleGAN experiment."""
 
 import torch
+from particle_sliders.anima_v2 import PG_SOURCE_PROFILE
 from particle_sliders.audio import ARLastHiddenResponseAdapter
 
 
@@ -9,7 +10,9 @@ class HiddenStateResponse(ARLastHiddenResponseAdapter):
 
     def __init__(self, tower, tokenizer, slider, *, model_identity):
         super().__init__(tower, slider, model_identity=model_identity,
-                         penalty_input_domain="continuous")
+                         pg_source_profile=PG_SOURCE_PROFILE, penalty_input_domain="continuous")
+        # Keep the native branch tree available to the formulation and FULL identity.
+        self.network = slider
         self.tokenizer = tokenizer
 
     def encode(self, text):

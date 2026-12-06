@@ -1,35 +1,9 @@
-"""Particle slider binding for Qwen4-35B-A3B's sparse-attention layers.
+"""Qwen4 routed sliders on native indexed-attention projections.
 
-The binding follows the house pattern set by
-``HyperGAN/inkling-particle-slider``: ``TinyParticleProjection``-geometry
-projections bound to attention ``q_proj`` / ``o_proj`` hosts, one shared
-128x4 particle bank, rank 8 / alpha 8.0 per projection. Qwen4 differs from
-Inkling in where the attention lives: only 10 of its 40 layers are full
-attention (see :mod:`qwen4_sliders.arch`); the other 30 are Gated DeltaNet
-layers with no q/o projections, and this binding does not touch them.
-
-Which attention layers carry sliders is a configuration choice:
-
-- ``layers="last"`` (default) binds layer 39 only — the template's
-  last-layer binding, and the starting point for a first fit.
-- ``layers="all"`` binds all 10 full-attention layers, one projection pair
-  per layer over the same shared bank — the distributed placement the
-  deloop handoff argues for.
-- An explicit iterable of layer indices binds exactly those layers; every
-  index must be a full-attention layer.
-
-The projection math is the family's routed geometry, reimplemented in
-plain PyTorch so the machinery is CPU-verifiable anywhere (the split the
-deloop project and the Hy4 harness use); production training binds
-Particle Sliders Core 0.16.0 and the ParticleGAN game at run time (see
-:mod:`qwen4_sliders.training`). Two invariants are load-bearing and
-covered by tests:
-
-- **Zero start.** Every projection's up-projection is zero-initialised, so
-  a fresh slider contributes exactly nothing at any strength.
-- **Bit-exact bypass.** At strength 0 the projection is skipped entirely
-  (no arithmetic on the host output), so base + slider @ 0 is bit-exact
-  against the plain base model.
+The fresh Anima V2 geometry attaches to the query, key, value and output
+linears of each selected attention block. The 30 Gated DeltaNet blocks keep
+their native recurrence. Legacy exports use the original output-routed q/o
+projection and their recorded layer selection.
 """
 from __future__ import annotations
 
@@ -39,13 +13,15 @@ from math import isfinite
 import torch
 from torch import nn
 
+from particle_sliders.anima_v2 import (
+    ALPHA, PARTICLES as N_PARTICLES, PARTICLE_DIM, PROFILE, RANK, Cycle28Branch, shared_particles,
+)
+
 from .arch import published_plan
 
 BACKEND = "qwen4_35b_a3b"
-N_PARTICLES = 128
-PARTICLE_DIM = 4
-RANK = 8
-ALPHA = 8.0
+LEGACY_PARTICLES = 128
+LEGACY_RANK = 8
 
 
 class ParticleProjection(nn.Module):
@@ -57,7 +33,7 @@ class ParticleProjection(nn.Module):
     bank. ``up`` is zero-initialised (zero start, above).
     """
 
-    def __init__(self, width: int, particles: nn.Parameter, rank: int = RANK, alpha: float = ALPHA):
+    def __init__(self, width: int, particles: nn.Parameter, rank: int = LEGACY_RANK, alpha: float = ALPHA):
         super().__init__()
         n_particles, particle_dim = particles.shape
         self.width = width
@@ -97,7 +73,12 @@ class _BoundForward:
         output = self.org_forward(*args, **kwargs)
         if self.slider.multiplier == 0.0:
             return output
-        return output + float(self.slider.multiplier) * self.projection(output)
+        if self.slider.formulation == PROFILE:
+            inputs = args[0] if args else kwargs["input"]
+            change = self.projection(inputs, self.slider.particles).to(output.dtype)
+        else:
+            change = self.projection(output)
+        return output + float(self.slider.multiplier) * change
 
 
 def _resolve_layers(layers, plan):
@@ -118,26 +99,33 @@ def _resolve_layers(layers, plan):
 
 
 class Slider(nn.Module):
-    """Shared-bank particle sliders bound to Qwen4 attention projections.
+    """Attach shared-bank branches to Qwen4 indexed attention."""
 
-    ``text_tower`` is the module that owns ``.layers`` (for the HF
-    checkpoint, the Qwen4 text tower). Each bound layer must expose
-    ``self_attn.q_proj`` and ``self_attn.o_proj`` as plain ``nn.Linear``.
-    """
-
-    def __init__(self, text_tower, layers="last", rank: int = RANK, alpha: float = ALPHA):
+    def __init__(self, text_tower, layers=None, rank=None, alpha=ALPHA, *, formulation=PROFILE):
         super().__init__()
+        if formulation not in (PROFILE, None):
+            raise ValueError(f"Unknown Qwen4 formulation {formulation!r}")
+        self.formulation = formulation
+        self.rank = (RANK if formulation else LEGACY_RANK) if rank is None else rank
+        self.alpha = float(alpha)
+        if formulation and (self.rank != RANK or self.alpha != ALPHA):
+            raise ValueError("Anima V2 requires rank 16 and alpha 8")
         plan = published_plan()
         if len(text_tower.layers) != plan.num_layers:
             raise ValueError(
                 f"expected the {plan.num_layers}-layer Qwen4 text tower, "
                 f"got {len(text_tower.layers)} layers"
             )
+        if layers is None:
+            layers = "all" if formulation else "last"
         self.bound_layers = _resolve_layers(layers, plan)
         first_host = text_tower.layers[self.bound_layers[0]].self_attn.q_proj
-        self.particles = nn.Parameter(
-            torch.randn(N_PARTICLES, PARTICLE_DIM, device=first_host.weight.device)
-        )
+        if formulation:
+            self.particles = shared_particles(device=first_host.weight.device)
+            names = ("q_proj", "k_proj", "v_proj", "o_proj")
+        else:
+            self.particles = nn.Parameter(torch.randn(LEGACY_PARTICLES, PARTICLE_DIM, device=first_host.weight.device))
+            names = ("q_proj", "o_proj")
         self.projections = nn.ModuleDict()
         self._attached = []
         self.multiplier: float = 1.0
@@ -148,15 +136,17 @@ class Slider(nn.Module):
         try:
             for layer_index in self.bound_layers:
                 attention = text_tower.layers[layer_index].self_attn
-                for name in ("q_proj", "o_proj"):
+                for name in names:
                     host = getattr(attention, name)
                     if type(host) is not nn.Linear or getattr(host, "_qwen4_slider", None) is not None:
                         raise ValueError(
                             f"layer {layer_index} {name} is not an unbound nn.Linear"
                         )
-                    projection = ParticleProjection(
-                        host.out_features, self.particles, rank=rank, alpha=alpha
-                    ).to(device=host.weight.device, dtype=torch.float32)
+                    if formulation:
+                        projection = Cycle28Branch(host.in_features, host.out_features)
+                    else:
+                        projection = ParticleProjection(host.out_features, self.particles, rank=self.rank, alpha=self.alpha)
+                    projection.to(device=host.weight.device, dtype=torch.float32)
                     key = f"layer{layer_index}_{name}"
                     self.projections[key] = projection
                     object.__setattr__(host, "_qwen4_slider", self)
@@ -165,6 +155,10 @@ class Slider(nn.Module):
         except BaseException:
             self.close()
             raise
+
+    @property
+    def names(self):
+        return tuple(name for name, _ in self.named_parameters())
 
     @contextmanager
     def scaled(self, strength):
@@ -189,11 +183,12 @@ class Slider(nn.Module):
 
     def metadata(self) -> dict:
         return {
+            **({"formulation": self.formulation} if self.formulation else {}),
             "backend": BACKEND,
             "bound_layers": list(self.bound_layers),
-            "n_particles": N_PARTICLES,
+            "n_particles": self.particles.shape[0],
             "particle_dim": PARTICLE_DIM,
-            "rank": RANK,
-            "alpha": ALPHA,
+            "rank": self.rank,
+            "alpha": self.alpha,
             "projections": sorted(self.projections.keys()),
         }

@@ -15,7 +15,7 @@ def _inspect(_args) -> int:
         "full_attention_layers": list(plan.full_attention),
         "linear_attention_layers": list(plan.linear_attention),
         "last_attention_layer": plan.last_attention_layer,
-        "default_binding": "last sparse-attention layer, q_proj + o_proj, shared 128x4 bank",
+        "default_binding": "all 10 indexed-attention layers, q/k/v/o projections, shared 256x4 bank",
     }, indent=2))
     return 0
 
@@ -32,21 +32,27 @@ def _bind_check(_args) -> int:
         layer = nn.Module()
         if index in published_plan().full_attention:
             attn = nn.Module()
-            attn.q_proj = nn.Linear(2048, 4096, bias=False)
-            attn.o_proj = nn.Linear(4096, 2048, bias=False)
+            attn.q_proj = nn.Linear(16, 64, bias=False)
+            attn.k_proj = nn.Linear(16, 8, bias=False)
+            attn.v_proj = nn.Linear(16, 8, bias=False)
+            attn.o_proj = nn.Linear(32, 16, bias=False)
             layer.self_attn = attn
         layers.append(layer)
     tower = nn.Module()
     tower.layers = nn.ModuleList(layers)
-    inputs = torch.randn(1, 2, 2048)
+    inputs = torch.randn(1, 2, 16)
     last = tower.layers[39].self_attn
-    reference = last.o_proj(last.q_proj(inputs))
+    def probe():
+        query, gate = last.q_proj(inputs).chunk(2, dim=-1)
+        return last.o_proj(query * torch.sigmoid(gate))
+
+    reference = probe()
     slider = Slider(tower)
     try:
         with slider.scaled(1.0):
-            assert torch.equal(last.o_proj(last.q_proj(inputs)), reference), "fresh slider must be identity"
+            assert torch.equal(probe(), reference), "fresh slider must be identity"
         with slider.scaled(0.0):
-            assert torch.equal(last.o_proj(last.q_proj(inputs)), reference), "strength 0 must be bit-exact"
+            assert torch.equal(probe(), reference), "strength 0 must be bit-exact"
     finally:
         slider.close()
     print("bind-check: fresh = identity, strength 0 = bit-exact, detach clean")

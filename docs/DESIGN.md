@@ -21,16 +21,18 @@ Facts read from the published `Qwen/Qwen4-35B-A3B` `config.json`
 
 ## Binding decisions
 
-The shared Vibe binding uses the same routed `Branch` and `Mixer` as
-Inkling. The adapter targets `q_proj`, `k_proj`, `v_proj` and `o_proj`
-on text layer 39, with one shared 128×4 particle bank and rank 8.
-The Qwen4 chat tokenizer formats both teacher and student prompts with
-thinking disabled. A fresh up-projection contributes zero, and the mixer
-skips branches at strength 0.
+Fresh Vibe and paired-prompt runs use the shared cycle28 input-routed
+branch. All ten indexed-attention blocks contribute Q, K, V and O projections
+to one 256×4 bank. The branch rank is 16, its MLP width is 96 and its alpha
+is 8. The gated Q projection keeps its full native output dimension. The
+Qwen4 chat tokenizer formats both teacher and student prompts with thinking
+disabled. Strength zero skips the adapter, and the fresh up-projections
+start at zero.
 
-The paired-prompt Python experiment binds q/o projections, with `last`
-as its default. It supports all 10 indexed-attention layers over one
-shared bank, or an explicit list. It uses its own export format.
+Vibe identifies pre-transfer RAW artifacts from their original metadata and
+loads their four rank-8 projections at layer 39. The standalone experiment
+also supports explicit indexed-attention subsets. Its original q/o-only
+exports reload at the layer indices, rank and alpha in their JSON sidecar.
 
 ## Open question: sliders on the DeltaNet layers
 
@@ -55,11 +57,13 @@ approximate.
 
 ## Training
 
-ParticleGAN and Particle Sliders Core 0.16.0 train on the native
+ParticleGAN 0.16.2 and Particle Sliders Core 0.16.0 train on the native
 continuous-vector response with continuous penalties. The learner
 sees the neutral prompt, and the teacher sees the style cue plus the
 same prompt and continuation token history. The response is the
-2048-wide final-token hidden state. The RAW export contains the
+2048-wide final-token hidden state at a sampled continuation offset. The
+width-128 spectral-normalized critic compares the candidate/neutral pair
+with the target/neutral pair under common noise at sigma 0.15. The RAW export contains the
 adapter and particle bank. Held-out replies determine publication.
 
 The CPU suite verifies an optimizer update, exact RAW reload, and signed

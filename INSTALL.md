@@ -111,3 +111,7 @@ and exact options for a frozen JSON cohort of `{"neutral": ..., "positive": ...}
 pairs. It supports the `last`, `all`, and explicit indexed-attention-layer
 choices. The paired experiment exports a `safetensors` file with a JSON
 binding sidecar through `qwen4_sliders.merge.export_slider`.
+`qwen4_sliders.merge.bind_export(tower, path)` restores the recorded
+geometry for both new and pre-transfer exports. A standalone `build_game(..., checkpoint=full)`
+restores the new game's FULL packet, including optimizer and RNG state.
+Pre-transfer FULL packets retain their original pinned source environment.

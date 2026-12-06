@@ -5,20 +5,23 @@ import json
 from pathlib import Path
 
 import torch
-from torch import nn
-from particle_sliders.routed_mixer import Branch
+from particle_sliders.anima_v2 import PROFILE
 from particle_sliders_vibe.text_backend import TextBackend, TextGpuLimits, TextRecipe
 from particle_sliders_vibe.text_device import check_resources, memory_gib
-from particle_sliders_vibe.text_model import PG_VERSION, PROJECTIONS, TextModel
+from particle_sliders_vibe.text_model import PROJECTIONS, TextAdapter, TextModel
 
 from .arch import published_plan
 from .quantize import INDEX, PRECISION
 
 
 MODEL = "qwen-4-35b-a3b"
+
+# Part of the pinned teacher/base identity carried by existing RAW archives.
+# The projection set and formulation are recorded separately on each export.
 PROTOCOL = "qwen4-last-indexed-attention-v1"
 LAST_LAYER = published_plan().last_attention_layer
-TARGETS = tuple(f"layers.{LAST_LAYER}.self_attn.{name}" for name in PROJECTIONS)
+LEGACY_TARGETS = tuple(f"layers.{LAST_LAYER}.self_attn.{name}" for name in PROJECTIONS)
+TARGETS = tuple(f"layers.{i}.self_attn.{name}" for i in published_plan().full_attention for name in PROJECTIONS)
 _LOCK = json.loads(Path(__file__).with_name("model-lock.json").read_text())
 
 
@@ -103,6 +106,11 @@ def load_model(snapshot):
     return Qwen4VibeModel(model, tokenizer, tower, identity)
 
 
+class Qwen4AttentionAdapter(TextAdapter):
+    def __init__(self, tower, *, formulation=PROFILE):
+        super().__init__(tower, names=TARGETS if formulation == PROFILE else LEGACY_TARGETS, formulation=formulation)
+
+
 class Qwen4VibeModel(TextModel):
     keep_gpu_during_prompt_writing = True
 
@@ -129,12 +137,16 @@ class Qwen4VibeModel(TextModel):
         return head(hidden.to(head.weight.dtype)).float()
 
     def prepare_training_prefixes(self, rows):
-        # All trainable hooks are in the final block. Reuse only the frozen
-        # activations for token histories ParticleGAN revisits during the fit.
-        self._training_prefixes = dict.fromkeys(tuple(row.row.neutral[0].tolist()) for row in rows)
+        if all(tuple(a.names) == LEGACY_TARGETS for a in self.mixer.adapters.values()):
+            self._training_prefixes = dict.fromkeys(tuple(row.row.neutral[0].tolist()) for row in rows)
+        else:
+            # Earlier indexed-attention blocks now carry trainable projections.
+            self._training_prefixes.clear()
 
     def response(self, ids):
-        if not self._training_prefixes or ids.shape[0] != 1:
+        if not self._training_prefixes or ids.shape[0] != 1 or any(
+            tuple(adapter.names) != LEGACY_TARGETS for adapter in self.mixer.adapters.values()
+        ):
             return super().response(ids)
         key = tuple(ids[0].tolist())
         if key not in self._training_prefixes:
@@ -157,31 +169,21 @@ class Qwen4VibeModel(TextModel):
         args, kwargs = self._training_prefixes[key]
         return self.tower.hyper_connection_mixer(block(*args, **kwargs))[:, -1, :].float()
 
-    def new_adapter(self, key):
-        adapter = Qwen4AttentionAdapter(self.tower).to(self.device)
+    def new_adapter(self, key, *, formulation=PROFILE):
+        adapter = Qwen4AttentionAdapter(self.tower, formulation=formulation).to(self.device)
         self.mixer.add(key, adapter)
         return adapter
 
     def accepts_raw_identity(self, meta):
-        return meta.get("particlegan") == PG_VERSION and super().accepts_raw_identity(meta)
-
-
-class Qwen4AttentionAdapter(nn.Module):
-    def __init__(self, tower):
-        super().__init__()
-        self.names = list(TARGETS)
-        self.particles = nn.Parameter(torch.randn(128, 4))
-        self.branches = nn.ModuleList()
-        for name in self.names:
-            projection = tower.get_submodule(name)
-            self.branches.append(Branch(projection.in_features, projection.out_features))
+        return meta.get("particlegan") in ("0.16.0", "0.16.2") and super().accepts_raw_identity(meta)
 
 
 BACKEND = TextBackend(
     load=load_model,
     recipe=TextRecipe(steps=448, horizon=1024, seed=1, generator_lr=0.00075, critic_lr=0.009),
     gpu_limits=TextGpuLimits(max_gpu_gib=131, min_gpu_gib=36, max_rss_gib=175, load_headroom_gib=12),
-    targets=TARGETS,
+    targets=LEGACY_TARGETS,
+    formulation_targets=TARGETS,
     writer_target="Qwen4-35B-A3B",
     writer_model_env="QWEN4_PROMPT_MODEL",
 )
