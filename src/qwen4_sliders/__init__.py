@@ -10,7 +10,7 @@ from .arch import (
 )
 from .slider import BACKEND, ParticleProjection, Slider
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 __all__ = [
     "BACKEND",

@@ -29,9 +29,10 @@ def test_validate_options_accepts_exact_shape(tmp_path):
     validate_options(options(tmp_path, layers=[3, 39]))
 
 
-def test_validate_options_rejects_deltanet_layer(tmp_path):
+def test_validate_options_accepts_deltanet_and_rejects_outside_tower(tmp_path):
+    validate_options(options(tmp_path, layers=[4]))
     with pytest.raises(ValueError):
-        validate_options(options(tmp_path, layers=[4]))
+        validate_options(options(tmp_path, layers=[40]))
 
 
 def test_validate_options_rejects_bad_rates_and_cohort(tmp_path):

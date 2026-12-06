@@ -68,7 +68,7 @@ def validate_options(options: dict) -> None:
         raise ValueError("all three exact ParticleGAN rate options must be finite positive numbers")
     if file_sha(options["training_file"]) != options["training_sha256"]:
         raise ValueError("training prompt file differs from the frozen cohort")
-    # Resolving the layer choice here fails fast on a non-attention layer
+    # Resolving the layer choice here fails fast on an invalid layer
     # long before a 110 GB checkpoint finishes loading.
     from .arch import published_plan
     from .slider import _resolve_layers

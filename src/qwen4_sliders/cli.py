@@ -15,7 +15,7 @@ def _inspect(_args) -> int:
         "full_attention_layers": list(plan.full_attention),
         "linear_attention_layers": list(plan.linear_attention),
         "last_attention_layer": plan.last_attention_layer,
-        "default_binding": "all 10 indexed-attention layers, q/k/v/o projections, shared 256x4 bank",
+        "default_binding": "Q/K/V/O across 40 decoder layers (100 native linears), shared 256x4 bank",
     }, indent=2))
     return 0
 
@@ -37,6 +37,10 @@ def _bind_check(_args) -> int:
             attn.v_proj = nn.Linear(16, 8, bias=False)
             attn.o_proj = nn.Linear(32, 16, bias=False)
             layer.self_attn = attn
+        else:
+            layer.linear_attn = nn.Module()
+            layer.linear_attn.in_proj_qkv = nn.Linear(16, 48, bias=False)
+            layer.linear_attn.out_proj = nn.Linear(16, 16, bias=False)
         layers.append(layer)
     tower = nn.Module()
     tower.layers = nn.ModuleList(layers)
