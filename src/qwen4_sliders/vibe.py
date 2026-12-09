@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 import torch
-from particle_sliders.anima_v2 import PROFILE
+from particle_sliders.anima_v2 import PG_RAW_VERSIONS, PROFILE
 from particle_sliders_vibe.text_backend import TextBackend, TextGpuLimits, TextRecipe
 from particle_sliders_vibe.text_device import check_resources, memory_gib
 from particle_sliders_vibe.text_model import PROJECTIONS, TextAdapter, TextModel
@@ -185,7 +185,7 @@ class Qwen4VibeModel(TextModel):
         return adapter
 
     def accepts_raw_identity(self, meta):
-        return meta.get("particlegan") in ("0.16.0", "0.16.2") and super().accepts_raw_identity(meta)
+        return meta.get("particlegan") in ("0.16.0", *PG_RAW_VERSIONS) and super().accepts_raw_identity(meta)
 
 
 BACKEND = TextBackend(
