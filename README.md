@@ -24,7 +24,7 @@ four sites at layer 39 and the 40-site indexed-attention geometry. See
 ## Training
 
 Vibe judges native teacher replies, freezes the matched continuation positions, and uses
-Core 0.16.0 and stock **ParticleGAN 0.16.2**, preset `unified_v17`, to fit the
+Core 0.16.0 and stock **ParticleGAN 0.17.0**, preset `unified_v17`, to fit the
 distribution of continuous final-token hidden states. A shared width-128 paired critic
 uses spectral normalization on its three linear layers and scores the generated/neutral
 pair against the target/neutral pair under common noise (σ = 0.15). Each sampled
