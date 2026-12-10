@@ -94,7 +94,7 @@ def test_native_last_hidden_particle_fit_and_signed_merge(host, tmp_path):
     raw = tmp_path / "slider.safetensors"
     meta = fit(host, freeze_rows(host, pairs), raw, steps=2, horizon=4)
     assert meta["particlegan"] == "0.17.0" and meta["updates"] == 2
-    assert meta["formulation"] == "anima-2b-v2"
+    assert meta["formulation"] == "particle-joint2-r16-v1"
     learned = dict(zip(adapter.names, host.mixer.adapters["training"].branches, strict=True))
     for path in ("layers.0.linear_attn.in_proj_qkv", "layers.0.linear_attn.out_proj", "layers.3.self_attn.o_proj"):
         assert torch.count_nonzero(learned[path].up.weight)
@@ -144,12 +144,17 @@ def test_recurrent_placement_preserves_native_cached_decode(host):
     assert torch.isfinite(changed).all() and not torch.equal(changed, base)
 
 
-@pytest.mark.parametrize("release", ["0.16.0", "0.16.2", "0.17.0"])
-def test_vibe_placement_and_raw_replay(host, tmp_path, release):
-    from particle_sliders.anima_v2 import PROFILE, geometry
+@pytest.mark.parametrize("release, profile", [("0.16.0", None), ("0.16.2", "anima_v2"), ("0.17.0", "anima_v2"),
+                                              ("0.17.0", "joint2")])
+def test_vibe_placement_and_raw_replay(host, tmp_path, release, profile):
+    from importlib import import_module
+    from particle_sliders_vibe.text_model import PROFILE_FORMATS
     from safetensors.torch import save_file
 
-    paired = release != "0.16.0"
+    paired = profile is not None
+    if paired:
+        source_profile = import_module(f"particle_sliders.{profile}")
+        PROFILE, geometry = source_profile.PROFILE, source_profile.geometry
     names = TARGETS if release == "0.17.0" else INDEXED_TARGETS if paired else LEGACY_TARGETS
     source = host.new_adapter("source", formulation=PROFILE if paired else None, names=names)
     with torch.no_grad():
@@ -158,7 +163,7 @@ def test_vibe_placement_and_raw_replay(host, tmp_path, release):
     meta = dict(format="text-vibe-routed-v2", identity=host.identity, targets=list(names),
                 weights="raw", ema_decay=None, particlegan=release)
     if paired:
-        meta.update(format="text-vibe-anima-2b-v2", formulation=PROFILE, geometry=geometry())
+        meta.update(format=PROFILE_FORMATS[PROFILE], formulation=PROFILE, geometry=geometry())
     raw = tmp_path / "slider.safetensors"
     save_file(source.state_dict(), raw, metadata={"text_vibe": json.dumps(meta)})
     ids = host.encode("Hi")
@@ -185,7 +190,7 @@ def test_paired_prompt_game_preserves_the_generator_gradient(host, tmp_path):
     game, slider = build_game(model=host.model, tokenizer=host.tokenizer, options=options)
     try:
         assert len(slider.projections) == 100
-        assert game.initialization["formulation"] == "anima-2b-v2"
+        assert game.initialization["formulation"] == "particle-joint2-r16-v1"
         game.step()
         assert game.completed_steps == 1
         assert any(torch.count_nonzero(projection.up.weight) for projection in slider.projections.values())

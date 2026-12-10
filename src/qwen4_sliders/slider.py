@@ -11,8 +11,9 @@ from math import isfinite
 import torch
 from torch import nn
 
-from particle_sliders.anima_v2 import (
-    ALPHA, PARTICLES as N_PARTICLES, PARTICLE_DIM, PROFILE, RANK, Cycle28Branch, shared_particles,
+from particle_sliders.anima_v2 import PROFILE as CYCLE28_PROFILE, Cycle28Branch
+from particle_sliders.joint2 import (
+    ALPHA, PARTICLES as N_PARTICLES, PARTICLE_DIM, PROFILE, RANK, SharedNetBranch, shared_net, shared_particles,
 )
 
 from .arch import projection_paths, published_plan
@@ -71,7 +72,7 @@ class _BoundForward:
         output = self.org_forward(*args, **kwargs)
         if self.slider.multiplier == 0.0:
             return output
-        if self.slider.formulation == PROFILE:
+        if self.slider.formulation in (PROFILE, CYCLE28_PROFILE):
             inputs = args[0] if args else kwargs["input"]
             change = self.projection(inputs, self.slider.particles).to(output.dtype)
         else:
@@ -101,13 +102,14 @@ class Slider(nn.Module):
 
     def __init__(self, text_tower, layers=None, rank=None, alpha=ALPHA, *, formulation=PROFILE):
         super().__init__()
-        if formulation not in (PROFILE, None):
+        # Fresh sliders train the joint2 winner; archived cycle28 RAWs still load.
+        if formulation not in (PROFILE, CYCLE28_PROFILE, None):
             raise ValueError(f"Unknown Qwen4 formulation {formulation!r}")
         self.formulation = formulation
         self.rank = (RANK if formulation else LEGACY_RANK) if rank is None else rank
         self.alpha = float(alpha)
         if formulation and (self.rank != RANK or self.alpha != ALPHA):
-            raise ValueError("Anima V2 requires rank 16 and alpha 8")
+            raise ValueError("The paired profiles require rank 16 and alpha 8")
         plan = published_plan()
         if len(text_tower.layers) != plan.num_layers:
             raise ValueError(
@@ -123,6 +125,9 @@ class Slider(nn.Module):
             self.particles = shared_particles(device=first_host.weight.device)
         else:
             self.particles = nn.Parameter(torch.randn(LEGACY_PARTICLES, PARTICLE_DIM, device=first_host.weight.device))
+        if formulation == PROFILE:
+            # One shared mixing net for every branch, owned and saved here once.
+            self.net = shared_net(device=first_host.weight.device)
         self.projections = nn.ModuleDict()
         self._attached = []
         self.multiplier: float = 1.0
@@ -141,7 +146,9 @@ class Slider(nn.Module):
                         raise ValueError(
                             f"layer {layer_index} {name} is not an unbound nn.Linear"
                         )
-                    if formulation:
+                    if formulation == PROFILE:
+                        projection = SharedNetBranch(host.in_features, host.out_features, self.net)
+                    elif formulation:
                         projection = Cycle28Branch(host.in_features, host.out_features)
                     else:
                         projection = ParticleProjection(host.out_features, self.particles, rank=self.rank, alpha=self.alpha)

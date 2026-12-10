@@ -1,7 +1,7 @@
 """Last-hidden-state adapter for the paired-prompt ParticleGAN experiment."""
 
 import torch
-from particle_sliders.anima_v2 import PG_SOURCE_PROFILE
+from particle_sliders.joint2 import PG_SOURCE_PROFILE
 from particle_sliders.audio import ARLastHiddenResponseAdapter
 
 

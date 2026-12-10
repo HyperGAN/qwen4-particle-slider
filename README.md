@@ -4,9 +4,10 @@ Strength-controlled Particle Sliders for
 [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B), Alibaba's
 multimodal MoE model. The text picker and `qwen4-vibe` use the same shared
 Vibe workflow as [Inkling 2 Mini](https://github.com/HyperGAN/inkling-particle-slider).
-Fresh training uses the `anima-2b-v2` formulation. A shared 256×4 particle
-bank supplies rank-16 branches with width 96, alpha 8 and zero-initialized
-up projections.
+Fresh training uses the `particle-joint2-r16-v1` formulation, the current
+leaderboard winner. A shared 256×4 particle bank and one shared width-384
+mixing net supply rank-16 branches with alpha 8 and zero-initialized up
+projections. Archived `anima-2b-v2` (cycle28) adapters still load.
 
 All installation and run commands live in [INSTALL.md](INSTALL.md);
 this README describes what the project does and where its edges are.
@@ -24,10 +25,11 @@ four sites at layer 39 and the 40-site indexed-attention geometry. See
 ## Training
 
 Vibe judges native teacher replies, freezes the matched continuation positions, and uses
-Core 0.16.0 and stock **ParticleGAN 0.17.0**, preset `unified_v17`, to fit the
-distribution of continuous final-token hidden states. A shared width-128 paired critic
-uses spectral normalization on its three linear layers and scores the generated/neutral
-pair against the target/neutral pair under common noise (σ = 0.15). Each sampled
+Core 0.17.0 and stock **ParticleGAN 0.17.0**, preset `unified_v17`, to fit the
+distribution of continuous final-token hidden states. The joint2 critic reads each
+[candidate, target, neutral] triplet in one width-128 spectrally normalized encoder
+and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the target itself
+scores exactly zero (σ = 0.15). Each sampled
 continuation position contributes one native hidden vector. Training writes RAW adapters
 and selects strength on held-out replies. KL divergence and hidden-state distances are
 evaluation diagnostics.
@@ -36,7 +38,8 @@ A two-update Studio-backend smoke test on the pretrained 35B INT4 checkpoint
 updated all 100 native projections. Reloaded RAW weights reproduced the trained
 response and the unmodified response bit-for-bit at strengths one and zero.
 The test used two training prompts. Held-out style quality remains unmeasured.
-See the [checkpoint, settings and RAW digest](docs/qwen4-cycle28-35b-int4-proof.json).
+See the [checkpoint, settings and RAW digest](docs/qwen4-cycle28-35b-int4-proof.json);
+that run predates the joint2 port and used the cycle28 profile.
 
 ## Merging and deployment
 
