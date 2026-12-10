@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  suite:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {suite: ".", extras: ""}
+    uses: HyperGAN/particle-sliders/.github/workflows/product-suite.yml@main
+    with:
+      suite: ${{ matrix.suite }}
+      extras: ${{ matrix.extras }}
+      packages: ${{ matrix.packages }}
+      python: ${{ matrix.python }}
