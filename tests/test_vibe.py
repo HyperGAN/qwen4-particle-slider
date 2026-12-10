@@ -89,8 +89,9 @@ def test_native_last_hidden_particle_fit_and_signed_merge(host, tmp_path):
     assert len(adapter.branches) == 100 and adapter.particles.shape == (256, 4)
     host.mixer.close()
 
-    pairs = [dict(prompt="Hi", cue="rhyme", neutral={"tokens": [8, 6, 4]}),
-             dict(prompt="Bye", cue="poem", neutral={"tokens": [9, 4, 5]})]
+    # Full-reply training observes both complete replies of each pair.
+    pairs = [dict(prompt="Hi", cue="rhyme", neutral={"tokens": [8, 6, 4]}, positive={"tokens": [7, 5, 6, 4, 3]}),
+             dict(prompt="Bye", cue="poem", neutral={"tokens": [9, 4, 5]}, positive={"tokens": [6, 9, 5]})]
     raw = tmp_path / "slider.safetensors"
     meta = fit(host, freeze_rows(host, pairs), raw, steps=2, horizon=4)
     assert meta["particlegan"] == "0.17.0" and meta["updates"] == 2
