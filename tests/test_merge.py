@@ -6,7 +6,7 @@ from qwen4_sliders.slider import Slider
 from test_binding import make_tower
 
 
-@pytest.mark.parametrize("formulation, particles", [(None, 128), ("anima-2b-v2", 256)])
+@pytest.mark.parametrize("formulation, particles", [(None, 128), ("anima-2b-v2", 256), ("particle-joint2-r16-v1", 256)])
 def test_export_round_trip_and_merge(tmp_path, formulation, particles):
     tower = make_tower()
     slider = Slider(tower, formulation=formulation)

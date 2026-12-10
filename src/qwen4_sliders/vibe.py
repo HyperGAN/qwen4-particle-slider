@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 
 import torch
-from particle_sliders.anima_v2 import PG_RAW_VERSIONS, PROFILE
+from particle_sliders.anima_v2 import PG_RAW_VERSIONS, PROFILE as CYCLE28_PROFILE
+from particle_sliders.joint2 import PROFILE
 from particle_sliders_vibe.text_backend import TextBackend, TextGpuLimits, TextRecipe
 from particle_sliders_vibe.text_device import check_resources, memory_gib
 from particle_sliders_vibe.text_model import PROJECTIONS, TextAdapter, TextModel
@@ -109,7 +110,7 @@ def load_model(snapshot):
 
 class Qwen4AttentionAdapter(TextAdapter):
     def __init__(self, tower, *, formulation=PROFILE, names=None):
-        allowed = (TARGETS, INDEXED_TARGETS) if formulation == PROFILE else (LEGACY_TARGETS,)
+        allowed = (TARGETS, INDEXED_TARGETS) if formulation in (PROFILE, CYCLE28_PROFILE) else (LEGACY_TARGETS,)
         selected = allowed[0] if names is None else tuple(names)
         if selected not in allowed:
             raise ValueError("Unrecognized native Qwen4 target geometry")

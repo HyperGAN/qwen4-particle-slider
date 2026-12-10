@@ -22,8 +22,8 @@ Facts read from the published `Qwen/Qwen4-35B-A3B` `config.json`
 ## Binding decisions
 
 Fresh Vibe and paired-prompt runs use one shared 256×4 particle bank across
-all 40 decoder layers. Each cycle28 branch uses rank 16, MLP width 96 and
-alpha 8. Strength zero bypasses the branch. The fresh up-projections start at
+all 40 decoder layers, plus one shared width-384 mixing net. Each joint2
+shared-net branch uses rank 16, its own width-16 router and alpha 8. Strength zero bypasses the branch. The fresh up-projections start at
 zero. Qwen4's chat tokenizer formats teacher and student prompts with thinking
 disabled.
 
@@ -47,7 +47,7 @@ reloads each sidecar's layer indices, rank and alpha.
 
 ## Training
 
-ParticleGAN 0.17.0 and Particle Sliders Core 0.16.0 train on the native
+ParticleGAN 0.17.0 and Particle Sliders Core 0.17.0 train on the native
 continuous-vector response with continuous penalties. The learner
 sees the neutral prompt, and the teacher sees the style cue plus the
 same prompt and continuation token history. The response is the

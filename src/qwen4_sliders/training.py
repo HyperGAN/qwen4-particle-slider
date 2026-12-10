@@ -12,9 +12,9 @@ from importlib.metadata import version
 from math import isfinite
 from pathlib import Path
 
-from particle_sliders.anima_v2 import (
+from particle_sliders.joint2 import (
     PG_VERSION as PARTICLEGAN_VERSION, PRESET, PROFILE, RESPONSE_SCALE, SIGMA,
-    PairedFormCritic, geometry, initialize_fresh, pair_condition,
+    JointComparatorCritic, geometry, initialize_fresh, pair_condition,
 )
 
 from .arch import MODEL_REPO
@@ -22,7 +22,7 @@ from .slider import BACKEND, Slider
 
 __all__ = ["BACKEND", "build_game", "describe_run", "validate_options"]
 
-CORE_VERSION = "0.16.0"
+CORE_VERSION = "0.17.0"
 
 
 def _require_core():
@@ -96,7 +96,7 @@ def build_game(*, model, tokenizer, options, rows=None, checkpoint=None):
 
     import torch
     from particle_sliders.audio import AudioRow
-    from particle_sliders.anima_v2_game import AnimaV2Game
+    from particle_sliders.joint2_game import Joint2Game
     from particle_sliders.field_critic import seed_initialization_rng
 
     from .response import HiddenStateResponse
@@ -121,14 +121,14 @@ def build_game(*, model, tokenizer, options, rows=None, checkpoint=None):
         conditions = pair_condition(targets, neutral)
         with torch.random.fork_rng(devices=devices):
             seed_initialization_rng(options["seed"], devices)
-            critic = PairedFormCritic(text_tower.config.hidden_size).to(options["device"])
+            critic = JointComparatorCritic(text_tower.config.hidden_size).to(options["device"])
         initialization = None
         if checkpoint is None:
             initialization = initialize_fresh(
                 slider, critic, particles=slider.particles, seed=options["seed"], cohort_id=options["training_sha256"],
                 source_identity=dict(model=MODEL_REPO, layers=list(slider.bound_layers)),
             )
-        game = AnimaV2Game(
+        game = Joint2Game(
             adapter, prepared, critic, conditions=conditions,
             particles=slider.particles,
             preset=PRESET, sigma=SIGMA, response_scale=RESPONSE_SCALE, optimizer_dense_profile="recipe",
