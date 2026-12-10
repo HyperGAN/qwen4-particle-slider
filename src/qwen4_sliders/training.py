@@ -14,7 +14,7 @@ from pathlib import Path
 
 from particle_sliders.joint2 import (
     PG_VERSION as PARTICLEGAN_VERSION, PRESET, PROFILE, RESPONSE_SCALE, SIGMA,
-    JointComparatorCritic, geometry, initialize_fresh, pair_condition,
+    JointComparatorCritic, geometry, initialize_fresh,
 )
 
 from .arch import MODEL_REPO
@@ -94,10 +94,9 @@ def build_game(*, model, tokenizer, options, rows=None, checkpoint=None):
     _require_core()
     validate_options(options)
 
-    import torch
     from particle_sliders.audio import AudioRow
     from particle_sliders.joint2_game import Joint2Game
-    from particle_sliders.field_critic import seed_initialization_rng
+    from particle_sliders.paired_profiles import paired_conditions, seeded
 
     from .response import HiddenStateResponse
 
@@ -105,8 +104,7 @@ def build_game(*, model, tokenizer, options, rows=None, checkpoint=None):
         rows = load_rows(options["training_file"])
     text_tower = model.eval().requires_grad_(False).model.language_model
     devices = sorted({p.device.index for p in text_tower.parameters() if p.is_cuda})
-    with torch.random.fork_rng(devices=devices):
-        seed_initialization_rng(options["seed"], devices)
+    with seeded(options["seed"], devices):
         slider = Slider(text_tower, layers=options.get("layers", "all"))
     try:
         adapter = HiddenStateResponse(text_tower, tokenizer, slider, model_identity=MODEL_REPO)
@@ -116,11 +114,8 @@ def build_game(*, model, tokenizer, options, rows=None, checkpoint=None):
             )
             for row in rows
         ]
-        targets = torch.cat([row.target for row in prepared])
-        neutral = torch.cat([row.neutral for row in prepared])
-        conditions = pair_condition(targets, neutral)
-        with torch.random.fork_rng(devices=devices):
-            seed_initialization_rng(options["seed"], devices)
+        conditions = paired_conditions(prepared)
+        with seeded(options["seed"], devices):
             critic = JointComparatorCritic(text_tower.config.hidden_size).to(options["device"])
         initialization = None
         if checkpoint is None:
@@ -131,7 +126,7 @@ def build_game(*, model, tokenizer, options, rows=None, checkpoint=None):
         game = Joint2Game(
             adapter, prepared, critic, conditions=conditions,
             particles=slider.particles,
-            preset=PRESET, sigma=SIGMA, response_scale=RESPONSE_SCALE, optimizer_dense_profile="recipe",
+            optimizer_dense_profile="recipe",
             response_domain="continuous_vector", penalty_input_domain="continuous",
             total_steps=options["steps"], seed=options["seed"],
             batch_size=options["batch"], recipe_overrides=options["rates"],
