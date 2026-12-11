@@ -11,9 +11,9 @@ dependencies = [
   "particlegan==0.17.0",
   # Vibe's text-engine extra pins core 81cd83fc; core comes from the pin below, so
   # the rest of that extra is listed here.
-  "particle-sliders-vibe @ git+https://github.com/HyperGAN/particle-sliders.git@99818b0bf2c85fd82019f3c18aa0521cd4186289#subdirectory=packages/particle-sliders-vibe",
+  "particle-sliders-vibe @ git+https://github.com/HyperGAN/particle-sliders.git@d19d573645001a4bdffebe933d79911319965d21#subdirectory=packages/particle-sliders-vibe",
   "torch==2.13.0", "pillow>=13,<14", "safetensors==0.8.0", "accelerate==1.16.0",
-  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@0f72a7fdb1364dacead7807a03224cee807d760d#subdirectory=packages/particle-sliders-core",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@d19d573645001a4bdffebe933d79911319965d21#subdirectory=packages/particle-sliders-core",
   # Qwen4 support landed in transformers on 2026-12-03; the checkpoint's
   # config records transformers 5.26.0.dev0. Pinned to a main revision
   # that carries qwen4_moe.
