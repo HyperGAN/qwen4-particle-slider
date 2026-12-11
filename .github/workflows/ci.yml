@@ -21,3 +21,5 @@ jobs:
       extras: ${{ matrix.extras }}
       packages: ${{ matrix.packages }}
       python: ${{ matrix.python }}
+      editable: ${{ matrix.editable }}
+      system-packages: ${{ matrix.system-packages }}
