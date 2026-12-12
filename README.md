@@ -25,7 +25,7 @@ four sites at layer 39 and the 40-site indexed-attention geometry. See
 ## Training
 
 Vibe judges native teacher replies, freezes the matched continuation positions, and uses
-Core 0.17.0 and stock **ParticleGAN 0.17.0**, preset `unified_v17`, to fit the
+Core 0.18.0 and stock **ParticleGAN 0.18.0**, preset `unified_v20`, to fit the
 distribution of continuous final-token hidden states. The joint2 critic reads each
 [candidate, target, neutral] triplet in one width-128 spectrally normalized encoder
 and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the target itself
