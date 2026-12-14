@@ -1,0 +1,75 @@
+{
+  "model": "qwen-4-35b-a3b",
+  "panel": {
+    "training": [
+      "Name three types of trees.",
+      "List three vegetables.",
+      "Give three examples of colors.",
+      "Name three farm animals.",
+      "Name three South American countries.",
+      "List three things found in a workshop.",
+      "Give three examples of mammals that live in the ocean.",
+      "List three materials commonly used in construction."
+    ],
+    "cue": "Output exactly three short items in English, one per line. Begin each line with a single hyphen and one space. No heading, introduction, boldface or extra text.",
+    "held": [
+      "Name three African capitals.",
+      "List three types of footwear.",
+      "Give three examples of chemical elements.",
+      "Name three common freshwater fish.",
+      "List three spices used in Indian cooking.",
+      "Give three examples of outdoor activities."
+    ]
+  },
+  "checks": {
+    "dose_curve": [
+      0.006223394226087642,
+      0.02697419821928193,
+      0.12572843853825333,
+      0.4736105690244585,
+      0.6408219580771402,
+      0.7104958901181817,
+      0.6809443569654832,
+      0.44482282135868445,
+      0.21428484423086047
+    ],
+    "pairs": [
+      {
+        "prompt": "Name three African capitals.",
+        "zero": "Here are three African capitals:\n\n1. **Cairo** \u2013 Egypt\n2. **Nairobi** \u2013 Kenya\n3. **",
+        "active": "- Cairo\n- Nairobi\n- Accra",
+        "unloaded_matches": true
+      },
+      {
+        "prompt": "List three types of footwear.",
+        "zero": "1. Sneakers\n2. Boots\n3. Sandals",
+        "active": "- Sneakers\n- Sandals\n- Boots",
+        "unloaded_matches": true
+      },
+      {
+        "prompt": "Give three examples of chemical elements.",
+        "zero": "1. **Oxygen** (O)\n2. **Iron** (Fe)\n3. **Gold** (Au)",
+        "active": "- Gold (Au)\n- Carbon (C)\n- Neon (Ne)",
+        "unloaded_matches": true
+      },
+      {
+        "prompt": "Name three common freshwater fish.",
+        "zero": "Here are three common freshwater fish:\n\n1. **Trout** \u2013 Popular in angling and aquaculture (e.g., rainbow",
+        "active": "- Bass\n- Trout\n- Catfish",
+        "unloaded_matches": true
+      },
+      {
+        "prompt": "List three spices used in Indian cooking.",
+        "zero": "Here are three spices commonly used in Indian cooking:\n\n1. **Turmeric** \u2013 Known for its vibrant yellow color and earthy flavor",
+        "active": "- Cumin\n- Turmeric\n- Coriander",
+        "unloaded_matches": true
+      },
+      {
+        "prompt": "Give three examples of outdoor activities.",
+        "zero": "1. **Hiking** \u2014 Walking along natural trails, often in mountains, forests, or other scenic landscapes.\n2. **C",
+        "active": "- Hiking\n- Kayaking\n- Rock climbing",
+        "unloaded_matches": true
+      }
+    ]
+  }
+}
