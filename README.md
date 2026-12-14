@@ -41,6 +41,39 @@ The test used two training prompts. Held-out style quality remains unmeasured.
 See the [checkpoint, settings and RAW digest](docs/qwen4-cycle28-35b-int4-proof.json);
 that run predates the joint2 port and used the cycle28 profile.
 
+### Local INT4 training and replay
+
+A separate test exercised the Studio cycle28 profile on the pinned
+`int4-experts-ple-g64-bf16-v1` checkpoint. Four prompt pairs supplied one
+final hidden state per condition. Each job wrote a RAW, reloaded it,
+selected a multiplier using only the training prompts and decoded six
+unseen questions with a 28-token cap. We also generated without the
+slider, at zero strength and at a fixed 2×. Every zero-strength token
+sequence matched its unloaded control.
+
+| Updates | CPU quota | Host cgroup limit | First update | Preparation | Fit and save | Replay | Total | Strict lists at selected strength |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 16 | 2 | 12 GiB | 83.32 s | 69.64 s | 146.32 s | 162.56 s | 378.52 s | 3/6 at 8× |
+| 16 | 1 | 4 GiB | 72.57 s | 57.96 s | 127.83 s | 126.14 s | 311.93 s | 5/6 at 8× |
+| 32 | 1 | 4 GiB | 100.04 s | 83.19 s | 282.84 s | 129.29 s | 495.32 s | 2/6 at 2× |
+
+First update is measured from local launch and overlaps preparation and
+fit. Replay includes the load, training-prompt calibration and decoding
+with the slider attached. Total includes the unloaded comparison. A
+strict answer has exactly three nonempty lines each starting with a
+hyphen and space. Zero passed 0/6 in each run. The two 16-update fits
+used the same questions and produced different answers. Treat the spread
+as uncertainty. The benchmark does not isolate the effect of host size.
+
+An RTX A6000 ran all three jobs. The smaller host used no swap and a
+35 GiB PyTorch cap. Training and replay both reserved up to 34,210 MiB
+and sampled process VRAM reached 34,536 MiB. File-backed pages filled
+the cgroup allowance without an OOM. Keep the GPU and host admission
+checks. These measurements cover short INT4 text jobs only. Full BF16,
+longer replies, joint2 and Modal hardware require their own trials.
+
+[Measurements, prompts and per-mode token hashes](docs/local-text-boxes.json)
+
 ## Merging and deployment
 
 `particle-slider merge` keeps the signed contribution of each source in
