@@ -266,6 +266,152 @@
           "tokens_sha256": "5a7f0a77849cb485208cff6054c94d997e867e24b48912dae67d0637382f17e5"
         }
       }
+    },
+    {
+      "run": "qwen-gpu-05",
+      "panel": "b2eec9049f4df63c37bb76b59e288b0c70cb484be2de877c353a5db3dd93cf7b",
+      "formulation": "particle-joint2-r16-v1",
+      "updates": 16,
+      "limits": {
+        "cpu_quota": 1.0,
+        "ram_limit_gib": 3.0,
+        "swap_bytes": 0,
+        "torch_limit_mib": 35000,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "timing": {
+        "ready_s": 62.67,
+        "first_s": 82.676,
+        "prep_s": 68.364,
+        "fit_and_export_s": 158.817,
+        "replay_s": 183.389,
+        "launch_to_final_s": 410.57
+      },
+      "peaks": {
+        "scope_peak_mib": 3072.0,
+        "gpu_sampled_mib": 34518.0,
+        "fit_sampled_mib": 34518.0,
+        "replay_sampled_mib": 34518.0,
+        "fit_reserved_mib": 34192.0,
+        "replay_reserved_mib": 34192.0,
+        "scope_oom": 0,
+        "scope_oom_kill": 0
+      },
+      "raw_sha256": "5d56c2cdfe0c9b0c22d1ec2dc761bbda5fcb039d691f69bb116bfd5356367b19",
+      "unloaded_matches": 6,
+      "training_curve": [
+        0.001854395683039911,
+        0.007094719483575318,
+        0.009085901343496516,
+        0.03455052350182086,
+        0.08935284707695246,
+        0.09637820441275835,
+        0.09128556028008461,
+        0.09319554828107357,
+        0.10443917661905289
+      ],
+      "turns": {
+        "control": {
+          "strength": 0.0,
+          "seconds": 40.045,
+          "tokens": 150,
+          "dash_probability_increased": 0,
+          "changed": 0,
+          "strict_three_lines": 0,
+          "tokens_sha256": "a2e64526e3e3ea3350c4bd982f4f3b1a52f00cd526e955303d69ffbd4508993f"
+        },
+        "default2": {
+          "strength": 2.0,
+          "seconds": 45.956,
+          "tokens": 121,
+          "dash_probability_increased": 6,
+          "changed": 3,
+          "strict_three_lines": 0,
+          "tokens_sha256": "0cc6eacb3a64ea2503edba0a4f0c29420f69cdd9a03e77442bba6aa8899eea98"
+        },
+        "active": {
+          "strength": 32.0,
+          "seconds": 48.266,
+          "tokens": 126,
+          "dash_probability_increased": 6,
+          "changed": 6,
+          "strict_three_lines": 0,
+          "tokens_sha256": "7bada769d4109c142f3af6b5aa952fad71baa02a1d9567bb6e26e7024e90c219"
+        }
+      }
+    },
+    {
+      "run": "qwen-gpu-06",
+      "panel": "b2eec9049f4df63c37bb76b59e288b0c70cb484be2de877c353a5db3dd93cf7b",
+      "formulation": "anima-2b-v2",
+      "updates": 16,
+      "limits": {
+        "cpu_quota": 1.0,
+        "ram_limit_gib": 3.0,
+        "swap_bytes": 0,
+        "torch_limit_mib": 35000,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "timing": {
+        "ready_s": 69.487,
+        "first_s": 93.576,
+        "prep_s": 76.102,
+        "fit_and_export_s": 163.301,
+        "replay_s": 140.631,
+        "launch_to_final_s": 380.034
+      },
+      "peaks": {
+        "scope_peak_mib": 3072.0,
+        "gpu_sampled_mib": 34536.0,
+        "fit_sampled_mib": 34536.0,
+        "replay_sampled_mib": 34536.0,
+        "fit_reserved_mib": 34210.0,
+        "replay_reserved_mib": 34210.0,
+        "scope_oom": 0,
+        "scope_oom_kill": 0
+      },
+      "raw_sha256": "9012b9b48ea3602ec83a1e881e432d3b3121061c94e47d3753acae4c4f4031da",
+      "unloaded_matches": 6,
+      "training_curve": [
+        0.014504257880616933,
+        0.029709502938203514,
+        0.08196155447512865,
+        0.2521129176020622,
+        0.5425083562731743,
+        0.5531581565737724,
+        0.3873579725623131,
+        0.18035770393908024,
+        0.16364072263240814
+      ],
+      "turns": {
+        "control": {
+          "strength": 0.0,
+          "seconds": 34.598,
+          "tokens": 150,
+          "dash_probability_increased": 0,
+          "changed": 0,
+          "strict_three_lines": 0,
+          "tokens_sha256": "a2e64526e3e3ea3350c4bd982f4f3b1a52f00cd526e955303d69ffbd4508993f"
+        },
+        "default2": {
+          "strength": 2.0,
+          "seconds": 33.839,
+          "tokens": 99,
+          "dash_probability_increased": 6,
+          "changed": 5,
+          "strict_three_lines": 0,
+          "tokens_sha256": "134d79849fca173e7f4c10436b4aaf927dc8e326452fc970509ba0c1ff6d21f6"
+        },
+        "active": {
+          "strength": 12.0,
+          "seconds": 28.263,
+          "tokens": 77,
+          "dash_probability_increased": 6,
+          "changed": 6,
+          "strict_three_lines": 5,
+          "tokens_sha256": "693c2a4ab0bf3adc54dd678267ffc7e4256621d7ba3e826125fe2b44493b37a2"
+        }
+      }
     }
   ]
 }
