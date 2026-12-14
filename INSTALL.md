@@ -21,7 +21,11 @@ qwen4-sliders bind-check
 ## Native checkpoint and first run
 
 Install in a separate CUDA-enabled Python 3.12 environment and select one
-GPU. The pinned BF16 checkpoint uses about 106 GiB of disk space. To run
+GPU. On an offline host, set `USE_HUB_KERNELS=NO` to use the local PyTorch
+implementation of optional Transformers operations. The packed Qwen4 kernels
+still run on CUDA.
+
+The pinned BF16 checkpoint uses about 106 GiB of disk space. To run
 it directly, use a GPU with at least 125 GiB free, such as an H200 or B200,
 and a host with roughly 192 GB of RAM.
 

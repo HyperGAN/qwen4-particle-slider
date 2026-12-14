@@ -76,7 +76,16 @@ def test_installed_vibe_backend_writes_qwen4_prompts(tmp_path):
     assert receipt["writer"]["target"] == "Qwen4-35B-A3B"
 
 
-def test_native_last_hidden_particle_fit_and_signed_merge(host, tmp_path):
+@pytest.fixture
+def teaching_pairs():
+    # Both the floating-point and packed models need a full reply on each side.
+    return [
+        dict(prompt="Hi", cue="rhyme", neutral={"tokens": [8, 6, 4]}, positive={"tokens": [7, 5, 6, 4, 3]}),
+        dict(prompt="Bye", cue="poem", neutral={"tokens": [9, 4, 5]}, positive={"tokens": [6, 9, 5]}),
+    ]
+
+
+def test_native_last_hidden_particle_fit_and_signed_merge(host, tmp_path, teaching_pairs):
     ids = host.encode("Hi")
     base = host.response(ids)
     logits = host.model(input_ids=ids, attention_mask=torch.ones_like(ids), use_cache=False,
@@ -89,12 +98,9 @@ def test_native_last_hidden_particle_fit_and_signed_merge(host, tmp_path):
     assert len(adapter.branches) == 100 and adapter.particles.shape == (256, 4)
     host.mixer.close()
 
-    # Full-reply training observes both complete replies of each pair.
-    pairs = [dict(prompt="Hi", cue="rhyme", neutral={"tokens": [8, 6, 4]}, positive={"tokens": [7, 5, 6, 4, 3]}),
-             dict(prompt="Bye", cue="poem", neutral={"tokens": [9, 4, 5]}, positive={"tokens": [6, 9, 5]})]
     raw = tmp_path / "slider.safetensors"
-    meta = fit(host, freeze_rows(host, pairs), raw, steps=2, horizon=4)
-    assert meta["particlegan"] == "0.18.0" and meta["updates"] == 2
+    meta = fit(host, freeze_rows(host, teaching_pairs), raw, steps=2, horizon=4)
+    assert meta["particlegan"] == "0.18.1" and meta["updates"] == 2
     assert meta["formulation"] == "particle-joint2-r16-v1"
     learned = dict(zip(adapter.names, host.mixer.adapters["training"].branches, strict=True))
     for path in ("layers.0.linear_attn.in_proj_qkv", "layers.0.linear_attn.out_proj", "layers.3.self_attn.o_proj"):
@@ -147,7 +153,9 @@ def test_recurrent_placement_preserves_native_cached_decode(host):
 
 @pytest.mark.parametrize("release, profile", [("0.16.0", None), ("0.16.2", "anima_v2"), ("0.17.0", "anima_v2"), ("0.17.0", "joint2"),
                                               ("0.18.0", "anima_v2"),
-                                              ("0.18.0", "joint2")])
+                                              ("0.18.0", "joint2"),
+                                              ("0.18.1", "anima_v2"),
+                                              ("0.18.1", "joint2")])
 def test_vibe_placement_and_raw_replay(host, tmp_path, release, profile):
     from importlib import import_module
     from particle_sliders_vibe.text_model import PROFILE_FORMATS
@@ -157,7 +165,7 @@ def test_vibe_placement_and_raw_replay(host, tmp_path, release, profile):
     if paired:
         source_profile = import_module(f"particle_sliders.{profile}")
         PROFILE, geometry = source_profile.PROFILE, source_profile.geometry
-    names = TARGETS if release in ("0.17.0", "0.18.0") else INDEXED_TARGETS if paired else LEGACY_TARGETS
+    names = TARGETS if release in ("0.17.0", "0.18.0", "0.18.1") else INDEXED_TARGETS if paired else LEGACY_TARGETS
     source = host.new_adapter("source", formulation=PROFILE if paired else None, names=names)
     with torch.no_grad():
         for branch in source.branches:
@@ -197,7 +205,7 @@ def test_paired_prompt_game_preserves_the_generator_gradient(host, tmp_path):
         assert game.completed_steps == 1
         assert any(torch.count_nonzero(projection.up.weight) for projection in slider.projections.values())
         full = game.state_dict()
-        assert full["config"]["pg_version"] == "0.18.0"
+        assert full["config"]["pg_version"] == "0.18.1"
         expected_row = game.step()
         learned = {n: p.detach().clone() for n, p in slider.named_parameters()}
     finally:
@@ -213,7 +221,7 @@ def test_paired_prompt_game_preserves_the_generator_gradient(host, tmp_path):
         slider.close()
 
 
-def test_paired_prompt_game_opens_on_017(host, tmp_path):
+def test_paired_prompt_game_uses_unified_v20(host, tmp_path):
     cohort = tmp_path / "pairs.json"
     cohort.write_text(json.dumps([dict(neutral="a", positive="aa"), dict(neutral="b", positive="bb")]))
     options = dict(model_dir="fixture", device="cpu", training_file=str(cohort),
@@ -222,7 +230,7 @@ def test_paired_prompt_game_opens_on_017(host, tmp_path):
     game, slider = build_game(model=host.model, tokenizer=host.tokenizer, options=options)
     try:
         assert game.completed_steps == 0
-        assert game.signature["pg_version"] == "0.18.0"
+        assert game.signature["pg_version"] == "0.18.1"
         assert game.recipe.effective_critic_formulation == "unified_v20"
         assert game.recipe.optimizer_family == "unified_v20_equil"
     finally:
@@ -230,7 +238,7 @@ def test_paired_prompt_game_opens_on_017(host, tmp_path):
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA INT4 weights and grouped matmul")
-def test_int4_checkpoint_keeps_ngram_and_particle_fit_on_cuda(tmp_path):
+def test_int4_checkpoint_keeps_ngram_and_particle_fit_on_cuda(tmp_path, teaching_pairs):
     from safetensors.torch import save_file
     from qwen4_sliders.int4_model import Qwen4Int4ForConditionalGeneration
     from qwen4_sliders.quantize import EXPERT, PRECISION, pack_int4
@@ -264,10 +272,10 @@ def test_int4_checkpoint_keeps_ngram_and_particle_fit_on_cuda(tmp_path):
         ids = host.encode("Hi")
         base = host.response(ids)
         assert base.is_cuda and torch.isfinite(base).all()
-        rows = freeze_rows(host, [dict(prompt="Hi", cue="poem", neutral={"tokens": [8, 6, 4]})])
+        rows = freeze_rows(host, teaching_pairs)
         raw = tmp_path / "slider.safetensors"
         meta = fit(host, rows, raw, steps=2, horizon=4)
-        assert meta["particlegan"] == "0.18.0" and meta["updates"] == 2
+        assert meta["particlegan"] == "0.18.1" and meta["updates"] == 2
         assert any(torch.count_nonzero(branch.up.weight) for branch in host.mixer.adapters["training"].branches)
         host.mixer.close()
         host.load_adapter("trained", raw)
