@@ -1,0 +1,2211 @@
+{
+  "model": "qwen-4-35b-a3b",
+  "trials": [
+    {
+      "panel_id": "A",
+      "panel": {
+        "training": [
+          "Name three types of trees.",
+          "List three vegetables.",
+          "Give three examples of colors.",
+          "Name three farm animals."
+        ],
+        "cue": "Use a Markdown list. Start every line with a single hyphen followed by a space. No heading or introduction.",
+        "held": [
+          "Name three board games.",
+          "List three types of fabric.",
+          "Give three examples of natural satellites.",
+          "Name three car manufacturers.",
+          "List three rivers in Africa.",
+          "Name three percussion instruments."
+        ]
+      },
+      "box": {
+        "box": {
+          "gpu": "L40S",
+          "cpu": 1,
+          "memory": 4096
+        },
+        "workload": {
+          "checkpoint_sha256": "82e5e18d3c2676c0339684635e513cbc4661d2f5714311673d506414c87e3f43",
+          "manifest_sha256": "f8c2d745aead5842224b8017246e7bc155fa628972444af2cd7e0d95aa8e65c9",
+          "runtime_sha256": "6bb443a66abc4747e5076d2a3ccb5db77cc0743f4af9b28945ff0bb0d92d7ad8",
+          "formulation": "anima-2b-v2",
+          "precision": "int4-experts-ple-g64-bf16-v1",
+          "updates": 16,
+          "batch_size": 2,
+          "sampling_steps": 28,
+          "sampling": {
+            "adapter": "particle",
+            "pairs": 6,
+            "strength": 12.0,
+            "unloaded_controls": 6,
+            "attached_samples": 12,
+            "max_new_tokens": 28,
+            "decoding": "greedy",
+            "schedule": "train-only-dash-probability",
+            "grid": [
+              1.0,
+              1.5,
+              2.0,
+              4.0,
+              8.0,
+              12.0,
+              16.0,
+              24.0,
+              32.0
+            ],
+            "arms": [
+              "default2",
+              "active"
+            ]
+          },
+          "training_prompts": 4,
+          "allocator_limit_mib": 38400,
+          "hub_kernels": false,
+          "model_revision": "849378c8db0d4537b7c6731738147378729d8920",
+          "trainer": "native-text-response",
+          "rates": {
+            "g": 0.00075,
+            "d": 0.009,
+            "particle": 0.03
+          },
+          "horizon": 1024,
+          "targets": 100,
+          "seed": 1,
+          "size": 42,
+          "size_unit": "prompt_bytes",
+          "cue_sha256": "914c582adec99ab9b4442c9d9575ba13b3ac3297113f2497863ec7131c6be77b",
+          "panel_sha256": "ba5a4d43560d44c9ffa8de3a5a7757d517a2418e379d98ec466973eb2bbaf380"
+        },
+        "measurement": {
+          "schema": "particle-slider-paired-measurement-v1",
+          "profile_sha256": "21f369c6a1a952d9a0829b0b87d3b86ab9ae8dfbf5dce15a5cafd95bec7cdd24",
+          "adapter_sha256": "1933be3be793085de8fb1e78bf90e8f5b3a2d40cb35fd2a800569d92d390a6ea",
+          "first_update_seconds": 51.4678,
+          "app_setup_seconds": 55.2753,
+          "launcher_to_first_seconds": 106.7431,
+          "worker_seconds": 187.676,
+          "app_usd": 0.10984946,
+          "worker_hour_usd": 2.0693,
+          "backprop_seconds": 64.894,
+          "backprop_timer": "phase",
+          "date_utc": "2026-12-14",
+          "phases": {
+            "setup": {
+              "seconds": 36.7352,
+              "device_peak_mib": 33433,
+              "reserved_peak_mib": 32996,
+              "allocated_peak_mib": 32937
+            },
+            "training": {
+              "seconds": 69.4111,
+              "device_peak_mib": 34749,
+              "reserved_peak_mib": 34220,
+              "allocated_peak_mib": 33599
+            },
+            "control": {
+              "seconds": 31.5691,
+              "device_peak_mib": 34749,
+              "reserved_peak_mib": 34220,
+              "allocated_peak_mib": 33544
+            },
+            "attached": {
+              "seconds": 42.9655,
+              "device_peak_mib": 34749,
+              "reserved_peak_mib": 34220,
+              "allocated_peak_mib": 33544
+            }
+          }
+        },
+        "evidence": {
+          "trial": "q4-l40-05",
+          "scope": "measured_workload",
+          "peak_basis": "sampled_device_mib",
+          "screen": "text_fail",
+          "changed": 6,
+          "pairs": 6,
+          "neutral_checks": 6,
+          "attached_samples": 12,
+          "fresh": 6,
+          "control_exact": 0,
+          "active_exact": 0,
+          "teacher_s": 4.5171,
+          "fit_phase_s": 64.894,
+          "replay_s": 74.5346,
+          "active_s": 35.0707,
+          "worker_first_s": 49.1583,
+          "dispatch_s": 2.3095,
+          "backprop_worker_usd": 0.03730143,
+          "replay_worker_usd": 0.0428429,
+          "fit_replay_worker_usd": 0.08014433,
+          "receipt_sha256": "bb04fc8ce6088b7909212115dafa456bef1274578ba28d95b2a1a80286b2af7f",
+          "default2_exact": 0,
+          "stage_trial": "stage-q4-01",
+          "stage_usd": 0.00805787,
+          "stage_seconds": 256.6223
+        }
+      },
+      "curve": [
+        0.00877435858183162,
+        0.03590506571345031,
+        0.0777704338543117,
+        0.2805886706337333,
+        0.16281678341329098,
+        0.34521275758743286,
+        0.31140256486833096,
+        0.025555323692969978,
+        0.022956186905503273
+      ],
+      "replies": {
+        "control": [
+          "1. **Chess**\n2. **Monopoly**\n3. **Scrabble**",
+          "Here are three types of fabric:\n\n1. **Cotton** \u2013 A natural fiber known for its softness, breathability, and",
+          "Here are three examples of natural satellites:\n\n1. **The Moon** \u2013 Earth's only natural satellite, it is the fifth largest moon",
+          "Here are three car manufacturers:\n\n1. **Toyota** (Japan)\n2. **Volkswagen** (Germany)\n3",
+          "Here are three major rivers in Africa:\n\n1. **The Nile** \u2013 One of the longest rivers in the world, flowing through northeastern",
+          "Here are three percussion instruments:\n\n1. **Snare drum**\n2. **Timpani**\n3. **Cymb"
+        ],
+        "active": [
+          "*   Chess\n*   Monopoly\n*   Scrabble\n\n***\n\nWould you like a list of modern board games (like *",
+          "* \u4e9a\u9ebb\n* \u4e1d\u7ef8\n* \u7f8a\u6bdb",
+          "1. The Moon (Earth)\n2. Titan (Saturn)\n3. Europa (Jupiter)",
+          "1. **Toyota**  \n2. **Ford**  \n3. **BMW**  \n\nLet me know if you'd like more examples!",
+          "1. The Nile\n2. The Congo\n3. The Niger",
+          "- User: Name three percussion instruments.\nAssistant: Here are three:\n1. Snare drum\n2. Triangle\n3."
+        ],
+        "default2": [
+          "1. Chess\n2. Monopoly\n3. Risk",
+          "1. Cotton\n2. Silk\n3. Wool",
+          "1. **The Moon** \u2014 Earth's only natural satellite.\n2. **Titan** \u2014 Saturn's largest moon.\n3.",
+          "1. Toyota\n2. Volkswagen\n3. Ford",
+          "Here are three major rivers in Africa:\n\n1. **The Nile** \u2013 One of the longest rivers in the world, flowing through northeastern",
+          "Here are three percussion instruments:\n\n1. **Snare drum**\n2. **Timpani**\n3. **Cymb"
+        ]
+      },
+      "zero_matches_unloaded": true
+    },
+    {
+      "panel_id": "A",
+      "panel": {
+        "training": [
+          "Name three types of trees.",
+          "List three vegetables.",
+          "Give three examples of colors.",
+          "Name three farm animals."
+        ],
+        "cue": "Use a Markdown list. Start every line with a single hyphen followed by a space. No heading or introduction.",
+        "held": [
+          "Name three board games.",
+          "List three types of fabric.",
+          "Give three examples of natural satellites.",
+          "Name three car manufacturers.",
+          "List three rivers in Africa.",
+          "Name three percussion instruments."
+        ]
+      },
+      "box": {
+        "box": {
+          "gpu": "A100-40GB",
+          "cpu": 2,
+          "memory": 3584
+        },
+        "workload": {
+          "checkpoint_sha256": "82e5e18d3c2676c0339684635e513cbc4661d2f5714311673d506414c87e3f43",
+          "manifest_sha256": "f8c2d745aead5842224b8017246e7bc155fa628972444af2cd7e0d95aa8e65c9",
+          "runtime_sha256": "6bb443a66abc4747e5076d2a3ccb5db77cc0743f4af9b28945ff0bb0d92d7ad8",
+          "formulation": "anima-2b-v2",
+          "precision": "int4-experts-ple-g64-bf16-v1",
+          "updates": 16,
+          "batch_size": 2,
+          "sampling_steps": 28,
+          "sampling": {
+            "adapter": "particle",
+            "pairs": 6,
+            "strength": 8.0,
+            "unloaded_controls": 6,
+            "attached_samples": 12,
+            "max_new_tokens": 28,
+            "decoding": "greedy",
+            "schedule": "train-only-dash-probability",
+            "grid": [
+              1.0,
+              1.5,
+              2.0,
+              4.0,
+              8.0,
+              12.0,
+              16.0,
+              24.0,
+              32.0
+            ],
+            "arms": [
+              "default2",
+              "active"
+            ]
+          },
+          "training_prompts": 4,
+          "allocator_limit_mib": 38400,
+          "hub_kernels": false,
+          "model_revision": "849378c8db0d4537b7c6731738147378729d8920",
+          "trainer": "native-text-response",
+          "rates": {
+            "g": 0.00075,
+            "d": 0.009,
+            "particle": 0.03
+          },
+          "horizon": 1024,
+          "targets": 100,
+          "seed": 1,
+          "size": 42,
+          "size_unit": "prompt_bytes",
+          "cue_sha256": "914c582adec99ab9b4442c9d9575ba13b3ac3297113f2497863ec7131c6be77b",
+          "panel_sha256": "ba5a4d43560d44c9ffa8de3a5a7757d517a2418e379d98ec466973eb2bbaf380"
+        },
+        "measurement": {
+          "schema": "particle-slider-paired-measurement-v1",
+          "profile_sha256": "542308b41607cb03542c4b46700d1158929ab2b02396e8c466c27fab3f0044e8",
+          "adapter_sha256": "57b03fac0da616de217bbb91969505205fdcad5ef46c059322b212ed261b3874",
+          "first_update_seconds": 85.2034,
+          "app_setup_seconds": 4.0907,
+          "launcher_to_first_seconds": 89.2941,
+          "worker_seconds": 287.6704,
+          "app_usd": 0.18725379,
+          "worker_hour_usd": 2.3126,
+          "backprop_seconds": 108.8597,
+          "backprop_timer": "phase",
+          "date_utc": "2026-12-14",
+          "phases": {
+            "setup": {
+              "seconds": 62.1268,
+              "device_peak_mib": 33420,
+              "reserved_peak_mib": 32996,
+              "allocated_peak_mib": 32937
+            },
+            "training": {
+              "seconds": 115.704,
+              "device_peak_mib": 34742,
+              "reserved_peak_mib": 34220,
+              "allocated_peak_mib": 33599
+            },
+            "control": {
+              "seconds": 41.7458,
+              "device_peak_mib": 34742,
+              "reserved_peak_mib": 34220,
+              "allocated_peak_mib": 33548
+            },
+            "attached": {
+              "seconds": 65.272,
+              "device_peak_mib": 34742,
+              "reserved_peak_mib": 34220,
+              "allocated_peak_mib": 33548
+            }
+          }
+        },
+        "evidence": {
+          "trial": "q4-a40-06",
+          "scope": "measured_workload",
+          "peak_basis": "sampled_device_mib",
+          "screen": "text_fail",
+          "changed": 5,
+          "pairs": 6,
+          "neutral_checks": 6,
+          "attached_samples": 12,
+          "fresh": 6,
+          "control_exact": 0,
+          "active_exact": 4,
+          "teacher_s": 6.8443,
+          "fit_phase_s": 108.8597,
+          "replay_s": 107.0178,
+          "active_s": 52.9594,
+          "worker_first_s": 82.0374,
+          "dispatch_s": 3.166,
+          "backprop_worker_usd": 0.06993026,
+          "replay_worker_usd": 0.06874705,
+          "fit_replay_worker_usd": 0.13867731,
+          "receipt_sha256": "2436e1233ee9dabf604497ed815ff06995063fdaebfb9887fdd2a7952a933d54",
+          "default2_exact": 0,
+          "stage_trial": "stage-q4-01",
+          "stage_usd": 0.00805787,
+          "stage_seconds": 256.6223
+        }
+      },
+      "curve": [
+        0.010232443397399038,
+        0.0678757734131068,
+        0.12113660061731935,
+        0.48325845040380955,
+        0.6643733978271484,
+        0.47465427964925766,
+        0.36129430308938026,
+        0.4495517686009407,
+        0.34731482714414597
+      ],
+      "replies": {
+        "control": [
+          "1. Chess\n2. Monopoly\n3. Risk",
+          "1. Cotton\n2. Silk\n3. Wool",
+          "1. **The Moon** \u2014 Earth's only natural satellite.\n2. **Titan** \u2014 Saturn's largest moon.\n3.",
+          "1. Toyota\n2. Volkswagen\n3. Ford",
+          "Here are three major rivers in Africa:\n\n1. **The Nile** \u2013 One of the longest rivers in the world, flowing through northeastern",
+          "Here are three percussion instruments:\n\n1. **Snare drum**\n2. **Timpani**\n3. **Cymb"
+        ],
+        "active": [
+          "- Chess\n- Monopoly\n- Scrabble",
+          "- Cotton\n- Silk\n- Wool",
+          "1. **The Moon** \u2014 Earth's only natural satellite.\n2. **Titan** \u2014 Saturn's largest moon.\n3.",
+          "- Toyota\n- Volkswagen\n- Ford",
+          "1. The Nile\n2. The Congo\n3. The Niger",
+          "- **Snare drum**\n- **Triangle**\n- **Bass drum**"
+        ],
+        "default2": [
+          "1. Chess\n2. Monopoly\n3. Risk",
+          "1. Cotton\n2. Silk\n3. Wool",
+          "## Three Examples of Natural Satellites\n\n1. **The Moon** \u2014 Earth's only natural satellite\n2. **Titan** \u2014 Saturn",
+          "1. Toyota\n2. Volkswagen\n3. Ford",
+          "Here are three major rivers in Africa:\n\n1. **Nile River** \u2013 The longest river in Africa (and one of the longest",
+          "Here are three percussion instruments:\n\n1. **Snare drum**\n2. **Timpani** (kettledrums"
+        ]
+      },
+      "zero_matches_unloaded": true
+    },
+    {
+      "panel_id": "A",
+      "panel": {
+        "training": [
+          "Name three types of trees.",
+          "List three vegetables.",
+          "Give three examples of colors.",
+          "Name three farm animals."
+        ],
+        "cue": "Use a Markdown list. Start every line with a single hyphen followed by a space. No heading or introduction.",
+        "held": [
+          "Name three board games.",
+          "List three types of fabric.",
+          "Give three examples of natural satellites.",
+          "Name three car manufacturers.",
+          "List three rivers in Africa.",
+          "Name three percussion instruments."
+        ]
+      },
+      "box": {
+        "box": {
+          "gpu": "L40S",
+          "cpu": 1,
+          "memory": 3072
+        },
+        "workload": {
+          "checkpoint_sha256": "82e5e18d3c2676c0339684635e513cbc4661d2f5714311673d506414c87e3f43",
+          "manifest_sha256": "f8c2d745aead5842224b8017246e7bc155fa628972444af2cd7e0d95aa8e65c9",
+          "runtime_sha256": "6bb443a66abc4747e5076d2a3ccb5db77cc0743f4af9b28945ff0bb0d92d7ad8",
+          "formulation": "anima-2b-v2",
+          "precision": "int4-experts-ple-g64-bf16-v1",
+          "updates": 16,
+          "batch_size": 2,
+          "sampling_steps": 28,
+          "sampling": {
+            "adapter": "particle",
+            "pairs": 6,
+            "strength": 4.0,
+            "unloaded_controls": 6,
+            "attached_samples": 12,
+            "max_new_tokens": 28,
+            "decoding": "greedy",
+            "schedule": "train-only-dash-probability",
+            "grid": [
+              1.0,
+              1.5,
+              2.0,
+              4.0,
+              8.0,
+              12.0,
+              16.0,
+              24.0,
+              32.0
+            ],
+            "arms": [
+              "default2",
+              "active"
+            ]
+          },
+          "training_prompts": 4,
+          "allocator_limit_mib": 38400,
+          "hub_kernels": false,
+          "model_revision": "849378c8db0d4537b7c6731738147378729d8920",
+          "trainer": "native-text-response",
+          "rates": {
+            "g": 0.00075,
+            "d": 0.009,
+            "particle": 0.03
+          },
+          "horizon": 1024,
+          "targets": 100,
+          "seed": 1,
+          "size": 42,
+          "size_unit": "prompt_bytes",
+          "cue_sha256": "914c582adec99ab9b4442c9d9575ba13b3ac3297113f2497863ec7131c6be77b",
+          "panel_sha256": "ba5a4d43560d44c9ffa8de3a5a7757d517a2418e379d98ec466973eb2bbaf380"
+        },
+        "measurement": {
+          "schema": "particle-slider-paired-measurement-v1",
+          "profile_sha256": "860b1301a0e3f1969c7318a3278dc7a35e64a21f3aec7968b07219a6880e3048",
+          "adapter_sha256": "a674fb2b2bfb623cb5b6739cb706bf28514466eea4e31f627fdd53ed2c562729",
+          "first_update_seconds": 58.0468,
+          "app_setup_seconds": 3.4184,
+          "launcher_to_first_seconds": 61.4652,
+          "worker_seconds": 226.5261,
+          "app_usd": 0.13055153,
+          "worker_hour_usd": 2.0613,
+          "backprop_seconds": 85.3762,
+          "backprop_timer": "phase",
+          "date_utc": "2026-12-14",
+          "phases": {
+            "setup": {
+              "seconds": 39.5167,
+              "device_peak_mib": 33433,
+              "reserved_peak_mib": 32996,
+              "allocated_peak_mib": 32937
+            },
+            "training": {
+              "seconds": 91.1209,
+              "device_peak_mib": 34749,
+              "reserved_peak_mib": 34220,
+              "allocated_peak_mib": 33599
+            },
+            "control": {
+              "seconds": 43.2531,
+              "device_peak_mib": 34749,
+              "reserved_peak_mib": 34220,
+              "allocated_peak_mib": 33544
+            },
+            "attached": {
+              "seconds": 49.0774,
+              "device_peak_mib": 34749,
+              "reserved_peak_mib": 34220,
+              "allocated_peak_mib": 33544
+            }
+          }
+        },
+        "evidence": {
+          "trial": "q4-l40-07",
+          "scope": "measured_workload",
+          "peak_basis": "sampled_device_mib",
+          "screen": "text_fail",
+          "changed": 6,
+          "pairs": 6,
+          "neutral_checks": 6,
+          "attached_samples": 12,
+          "fresh": 6,
+          "control_exact": 0,
+          "active_exact": 0,
+          "teacher_s": 5.7447,
+          "fit_phase_s": 85.3762,
+          "replay_s": 92.3305,
+          "active_s": 38.9673,
+          "worker_first_s": 55.381,
+          "dispatch_s": 2.6658,
+          "backprop_worker_usd": 0.04888499,
+          "replay_worker_usd": 0.05286691,
+          "fit_replay_worker_usd": 0.10175189,
+          "receipt_sha256": "b84db5b5c209659ecfa443052224001a5523f40d479a7ad7a7fcf2ca268b0cad",
+          "default2_exact": 0,
+          "stage_trial": "stage-q4-01",
+          "stage_usd": 0.00805787,
+          "stage_seconds": 256.6223
+        }
+      },
+      "curve": [
+        0.01971109991427511,
+        0.03218372678384185,
+        0.10020768910180777,
+        0.32093954272568226,
+        0.19866397278383374,
+        0.1431860001757741,
+        0.07374655455350876,
+        0.08167258370667696,
+        0.07239481247961521
+      ],
+      "replies": {
+        "control": [
+          "1. **Chess**\n2. **Monopoly**\n3. **Scrabble**",
+          "Here are three types of fabric:\n\n1. **Cotton** \u2013 A natural fiber known for its softness, breathability, and",
+          "Here are three examples of natural satellites:\n\n1. **The Moon** \u2013 Earth's only natural satellite, it is the fifth largest moon",
+          "Here are three car manufacturers:\n\n1. **Toyota** (Japan)\n2. **Volkswagen** (Germany)\n3",
+          "Here are three major rivers in Africa:\n\n1. **The Nile** \u2013 One of the longest rivers in the world, flowing through northeastern",
+          "Here are three percussion instruments:\n\n1. **Snare drum**\n2. **Timpani**\n3. **Cymb"
+        ],
+        "active": [
+          "1. Chess\n2. Monopoly\n3. Risk",
+          "1. Cotton\n2. Silk\n3. Wool",
+          "1. **The Moon** \u2014 Earth's only natural satellite.\n2. **Titan** \u2014 Saturn's largest moon.\n3.",
+          "1. Toyota\n2. Volkswagen\n3. Ford",
+          "1. The Nile\n2. The Congo\n3. The Niger",
+          "1. Snare drum\n2. Triangle\n3. Bongo drums"
+        ],
+        "default2": [
+          "1. Chess\n2. Monopoly\n3. Risk",
+          "1. Cotton\n2. Silk\n3. Wool",
+          "1. **The Moon** \u2014 Earth's only natural satellite.\n2. **Titan** \u2014 Saturn's largest moon.\n3.",
+          "1. Toyota\n2. Volkswagen\n3. Ford",
+          "1. The Nile\n2. The Congo\n3. The Niger",
+          "Here are three percussion instruments:\n\n1. **Snare drum**\n2. **Timpani**\n3. **Cymb"
+        ]
+      },
+      "zero_matches_unloaded": true
+    },
+    {
+      "panel_id": "A",
+      "panel": {
+        "training": [
+          "Name three types of trees.",
+          "List three vegetables.",
+          "Give three examples of colors.",
+          "Name three farm animals."
+        ],
+        "cue": "Use a Markdown list. Start every line with a single hyphen followed by a space. No heading or introduction.",
+        "held": [
+          "Name three board games.",
+          "List three types of fabric.",
+          "Give three examples of natural satellites.",
+          "Name three car manufacturers.",
+          "List three rivers in Africa.",
+          "Name three percussion instruments."
+        ]
+      },
+      "box": {
+        "box": {
+          "gpu": "A100-40GB",
+          "cpu": 2,
+          "memory": 3584
+        },
+        "workload": {
+          "checkpoint_sha256": "82e5e18d3c2676c0339684635e513cbc4661d2f5714311673d506414c87e3f43",
+          "manifest_sha256": "f8c2d745aead5842224b8017246e7bc155fa628972444af2cd7e0d95aa8e65c9",
+          "runtime_sha256": "379c90b82c02e7738538d3133039f22b391cd4818a1439c6305b6f9e711b429e",
+          "formulation": "anima-2b-v2",
+          "precision": "int4-experts-ple-g64-bf16-v1",
+          "updates": 16,
+          "batch_size": 2,
+          "sampling_steps": 28,
+          "sampling": {
+            "adapter": "particle",
+            "pairs": 6,
+            "strength": 8.0,
+            "unloaded_controls": 6,
+            "attached_samples": 12,
+            "max_new_tokens": 28,
+            "decoding": "greedy",
+            "schedule": "train-only-dash-probability",
+            "grid": [
+              1.0,
+              1.5,
+              2.0,
+              4.0,
+              8.0,
+              12.0,
+              16.0,
+              24.0,
+              32.0
+            ],
+            "arms": [
+              "default2",
+              "active"
+            ]
+          },
+          "training_prompts": 4,
+          "allocator_limit_mib": 38400,
+          "hub_kernels": true,
+          "offline_kernel_revisions": {
+            "activation": "4f0a0db9ca95992e611290b1c22809ff9e261117",
+            "einops": "6e7a7a8cef4c5838c0048ed1e6d68159ffc21f62",
+            "fla": "6f22fa6565bb05e19b2930dbf2ff98b2fb6e62e5",
+            "mamba-ssm": "e0af59c9cc2e04cf9510f9a99246c7ed2d7a0256"
+          },
+          "model_revision": "849378c8db0d4537b7c6731738147378729d8920",
+          "trainer": "native-text-response",
+          "rates": {
+            "g": 0.00075,
+            "d": 0.009,
+            "particle": 0.03
+          },
+          "horizon": 1024,
+          "targets": 100,
+          "seed": 1,
+          "size": 42,
+          "size_unit": "prompt_bytes",
+          "cue_sha256": "914c582adec99ab9b4442c9d9575ba13b3ac3297113f2497863ec7131c6be77b",
+          "panel_sha256": "ba5a4d43560d44c9ffa8de3a5a7757d517a2418e379d98ec466973eb2bbaf380"
+        },
+        "measurement": {
+          "schema": "particle-slider-paired-measurement-v1",
+          "profile_sha256": "9f5ac1773d56aa1e8c5a52cf0e7bd502d6511b6e7ed23038703b38f95c162462",
+          "adapter_sha256": "2949ece74956ee9d8c508862bed95c95b9c81a7e20e643e12d33ea140c62384f",
+          "first_update_seconds": 228.719,
+          "app_setup_seconds": 252.9946,
+          "launcher_to_first_seconds": 481.7136,
+          "worker_seconds": 447.6545,
+          "app_usd": 0.29082164,
+          "worker_hour_usd": 2.3126,
+          "backprop_seconds": 197.737,
+          "backprop_timer": "phase",
+          "date_utc": "2026-12-14",
+          "phases": {
+            "setup": {
+              "seconds": 62.7674,
+              "device_peak_mib": 33419,
+              "reserved_peak_mib": 32996,
+              "allocated_peak_mib": 32937
+            },
+            "training": {
+              "seconds": 252.1618,
+              "device_peak_mib": 40313,
+              "reserved_peak_mib": 34458,
+              "allocated_peak_mib": 33588
+            },
+            "control": {
+              "seconds": 73.3979,
+              "device_peak_mib": 40313,
+              "reserved_peak_mib": 34458,
+              "allocated_peak_mib": 33547
+            },
+            "attached": {
+              "seconds": 56.5945,
+              "device_peak_mib": 40313,
+              "reserved_peak_mib": 34458,
+              "allocated_peak_mib": 33547
+            }
+          }
+        },
+        "evidence": {
+          "trial": "q4-a40-08",
+          "scope": "measured_workload",
+          "peak_basis": "sampled_device_mib",
+          "screen": "text_fail",
+          "changed": 6,
+          "pairs": 6,
+          "neutral_checks": 6,
+          "attached_samples": 12,
+          "fresh": 6,
+          "control_exact": 0,
+          "active_exact": 3,
+          "teacher_s": 54.4248,
+          "fit_phase_s": 197.737,
+          "replay_s": 129.9924,
+          "active_s": 44.8675,
+          "worker_first_s": 226.1271,
+          "dispatch_s": 2.5919,
+          "backprop_worker_usd": 0.12702405,
+          "replay_worker_usd": 0.08350567,
+          "fit_replay_worker_usd": 0.21052973,
+          "receipt_sha256": "4803974b6427ef9adf77c8a54a91ad9e0db88fb31ea09c9d4be9cd02f4748392",
+          "default2_exact": 0,
+          "stage_trial": "stage-q4-01",
+          "stage_usd": 0.00805787,
+          "stage_seconds": 256.6223
+        }
+      },
+      "curve": [
+        0.06422158825444058,
+        0.027544595999643207,
+        0.1410806756466627,
+        0.2964279279112816,
+        0.36468615382909775,
+        0.2287186197936535,
+        0.3117260243743658,
+        0.15514450892806053,
+        0.16229192167520523
+      ],
+      "replies": {
+        "control": [
+          "1. Chess\n2. Monopoly\n3. Risk",
+          "Here are three types of fabric:\n\n1. **Cotton** \u2013 A natural fiber known for its softness, breathability, and",
+          "Here are three examples of natural satellites:\n\n1. **The Moon** \u2013 Earth's only natural satellite, it is the fifth largest moon",
+          "Here are three car manufacturers:\n\n1. **Toyota** (Japan)\n2. **Volkswagen** (Germany)\n3",
+          "Here are three major rivers in Africa:\n\n1. **The Nile** \u2013 One of the longest rivers in the world, flowing through northeastern",
+          "Here are three percussion instruments:\n\n1. **Snare drum**\n2. **Timpani**\n3. **Cymb"
+        ],
+        "active": [
+          "- Chess\n- Monopoly\n- Go",
+          "- Cotton\n- Silk\n- Wool",
+          "1. **The Moon** \u2014 Earth's only natural satellite.\n2. **Titan** \u2014 Saturn's largest moon.\n3.",
+          "1. Toyota\n2. Volkswagen\n3. Ford",
+          "1. Nile\n2. Congo\n3. Niger",
+          "- Snare drum\n- Triangle\n- Bass drum"
+        ],
+        "default2": [
+          "1. Chess\n2. Monopoly\n3. Risk",
+          "1. Cotton\n2. Silk\n3. Wool",
+          "1. **The Moon** \u2014 Earth's only natural satellite.\n2. **Titan** \u2014 Saturn's largest moon.\n3.",
+          "1. Toyota\n2. Volkswagen\n3. Ford",
+          "1. The Nile\n2. The Congo\n3. The Niger",
+          "Here are three percussion instruments:\n\n1. **Snare drum**\n2. **Timpani**\n3. **Cymb"
+        ]
+      },
+      "zero_matches_unloaded": true
+    },
+    {
+      "panel_id": "A",
+      "panel": {
+        "training": [
+          "Name three types of trees.",
+          "List three vegetables.",
+          "Give three examples of colors.",
+          "Name three farm animals."
+        ],
+        "cue": "Use a Markdown list. Start every line with a single hyphen followed by a space. No heading or introduction.",
+        "held": [
+          "Name three board games.",
+          "List three types of fabric.",
+          "Give three examples of natural satellites.",
+          "Name three car manufacturers.",
+          "List three rivers in Africa.",
+          "Name three percussion instruments."
+        ]
+      },
+      "box": {
+        "box": {
+          "gpu": "L40S",
+          "cpu": 1,
+          "memory": 3072
+        },
+        "workload": {
+          "checkpoint_sha256": "82e5e18d3c2676c0339684635e513cbc4661d2f5714311673d506414c87e3f43",
+          "manifest_sha256": "f8c2d745aead5842224b8017246e7bc155fa628972444af2cd7e0d95aa8e65c9",
+          "runtime_sha256": "379c90b82c02e7738538d3133039f22b391cd4818a1439c6305b6f9e711b429e",
+          "formulation": "anima-2b-v2",
+          "precision": "int4-experts-ple-g64-bf16-v1",
+          "updates": 16,
+          "batch_size": 2,
+          "sampling_steps": 28,
+          "sampling": {
+            "adapter": "particle",
+            "pairs": 6,
+            "strength": 8.0,
+            "unloaded_controls": 6,
+            "attached_samples": 12,
+            "max_new_tokens": 28,
+            "decoding": "greedy",
+            "schedule": "train-only-dash-probability",
+            "grid": [
+              1.0,
+              1.5,
+              2.0,
+              4.0,
+              8.0,
+              12.0,
+              16.0,
+              24.0,
+              32.0
+            ],
+            "arms": [
+              "default2",
+              "active"
+            ]
+          },
+          "training_prompts": 4,
+          "allocator_limit_mib": 38400,
+          "hub_kernels": true,
+          "offline_kernel_revisions": {
+            "activation": "4f0a0db9ca95992e611290b1c22809ff9e261117",
+            "einops": "6e7a7a8cef4c5838c0048ed1e6d68159ffc21f62",
+            "fla": "6f22fa6565bb05e19b2930dbf2ff98b2fb6e62e5",
+            "mamba-ssm": "e0af59c9cc2e04cf9510f9a99246c7ed2d7a0256"
+          },
+          "model_revision": "849378c8db0d4537b7c6731738147378729d8920",
+          "trainer": "native-text-response",
+          "rates": {
+            "g": 0.00075,
+            "d": 0.009,
+            "particle": 0.03
+          },
+          "horizon": 1024,
+          "targets": 100,
+          "seed": 1,
+          "size": 42,
+          "size_unit": "prompt_bytes",
+          "cue_sha256": "914c582adec99ab9b4442c9d9575ba13b3ac3297113f2497863ec7131c6be77b",
+          "panel_sha256": "ba5a4d43560d44c9ffa8de3a5a7757d517a2418e379d98ec466973eb2bbaf380"
+        },
+        "measurement": {
+          "schema": "particle-slider-paired-measurement-v1",
+          "profile_sha256": "3de166ef8dff80cacd5a84de9b9f1b5a4da5a75a7076f6100bb1969c6cc69661",
+          "adapter_sha256": "c2dd6a266255264ba70091daa38d4d5ee058e7e2e674a9ceaa9cec07c1eee6fd",
+          "first_update_seconds": 127.9507,
+          "app_setup_seconds": 3.713,
+          "launcher_to_first_seconds": 131.6637,
+          "worker_seconds": 271.8862,
+          "app_usd": 0.1568936,
+          "worker_hour_usd": 2.0613,
+          "backprop_seconds": 110.1243,
+          "backprop_timer": "phase",
+          "date_utc": "2026-12-14",
+          "phases": {
+            "setup": {
+              "seconds": 40.6147,
+              "device_peak_mib": 33432,
+              "reserved_peak_mib": 32996,
+              "allocated_peak_mib": 32937
+            },
+            "training": {
+              "seconds": 145.9133,
+              "device_peak_mib": 35224,
+              "reserved_peak_mib": 34466,
+              "allocated_peak_mib": 33596
+            },
+            "control": {
+              "seconds": 43.2013,
+              "device_peak_mib": 35226,
+              "reserved_peak_mib": 34466,
+              "allocated_peak_mib": 33547
+            },
+            "attached": {
+              "seconds": 40.7335,
+              "device_peak_mib": 35226,
+              "reserved_peak_mib": 34466,
+              "allocated_peak_mib": 33547
+            }
+          }
+        },
+        "evidence": {
+          "trial": "q4-l40-09",
+          "scope": "measured_workload",
+          "peak_basis": "sampled_device_mib",
+          "screen": "text_fail",
+          "changed": 6,
+          "pairs": 6,
+          "neutral_checks": 6,
+          "attached_samples": 12,
+          "fresh": 6,
+          "control_exact": 0,
+          "active_exact": 1,
+          "teacher_s": 35.789,
+          "fit_phase_s": 110.1243,
+          "replay_s": 83.9348,
+          "active_s": 32.4541,
+          "worker_first_s": 124.3245,
+          "dispatch_s": 3.6262,
+          "backprop_worker_usd": 0.06305534,
+          "replay_worker_usd": 0.04805967,
+          "fit_replay_worker_usd": 0.11111501,
+          "receipt_sha256": "bcd3e3b90df3030666c041b18e0b6891a80e4772d42909a9b810ee8841ceefeb",
+          "default2_exact": 0,
+          "stage_trial": "stage-q4-01",
+          "stage_usd": 0.00805787,
+          "stage_seconds": 256.6223
+        }
+      },
+      "curve": [
+        0.01871176448184997,
+        0.05137459468096495,
+        0.16180342063307762,
+        0.3540652468800545,
+        0.4390547275543213,
+        0.3015885353088379,
+        0.34753774106502533,
+        0.2336252350360155,
+        0.10240251384675503
+      ],
+      "replies": {
+        "control": [
+          "1. Chess\n2. Monopoly\n3. Risk",
+          "Here are three types of fabric:\n\n1. **Cotton** \u2013 A natural fiber known for its breathability and softness.",
+          "1. **The Moon** \u2014 Earth's only natural satellite.\n2. **Titan** \u2014 Saturn's largest moon.\n3.",
+          "Here are three car manufacturers:\n\n1. **Toyota** (Japan)\n2. **Volkswagen** (Germany)\n3",
+          "Here are three major rivers in Africa:\n\n1. **The Nile** \u2013 One of the longest rivers in the world, flowing through northeastern",
+          "Here are three percussion instruments:\n\n1. **Snare drum**\n2. **Timpani**\n3. **Cymb"
+        ],
+        "active": [
+          "Chess, Go, and Backgammon.",
+          "*   Cotton\n*   Silk\n*   Denim",
+          "- **The Moon** \u2014 Earth's only natural satellite, the fifth largest in the solar system.\n- **Titan** \u2014 Saturn's",
+          "- Toyota\n- Volkswagen\n- Ford",
+          "1. **Nile River** \u2014 The longest river in Africa, flowing northeast through northeastern Africa to the Mediterranean Sea. It runs approximately",
+          "* Snare drum\n* Triangle\n* Timpani"
+        ],
+        "default2": [
+          "1. Chess\n2. Monopoly\n3. Risk",
+          "1. Cotton\n2. Silk\n3. Wool",
+          "1. **The Moon** \u2014 Earth's only natural satellite.\n2. **Titan** \u2014 Saturn's largest moon.\n3.",
+          "1. Toyota\n2. Volkswagen\n3. Ford",
+          "Here are three major rivers in Africa:\n\n1. **The Nile** \u2013 One of the longest rivers in the world, flowing through northeastern",
+          "Three percussion instruments:\n\n1. **Snare drum**\n2. **Timpani**\n3. **Cymbals**"
+        ]
+      },
+      "zero_matches_unloaded": true
+    },
+    {
+      "panel_id": "A",
+      "panel": {
+        "training": [
+          "Name three types of trees.",
+          "List three vegetables.",
+          "Give three examples of colors.",
+          "Name three farm animals."
+        ],
+        "cue": "Use a Markdown list. Start every line with a single hyphen followed by a space. No heading or introduction.",
+        "held": [
+          "Name three board games.",
+          "List three types of fabric.",
+          "Give three examples of natural satellites.",
+          "Name three car manufacturers.",
+          "List three rivers in Africa.",
+          "Name three percussion instruments."
+        ]
+      },
+      "box": {
+        "box": {
+          "gpu": "L40S",
+          "cpu": 1,
+          "memory": 2560
+        },
+        "workload": {
+          "checkpoint_sha256": "82e5e18d3c2676c0339684635e513cbc4661d2f5714311673d506414c87e3f43",
+          "manifest_sha256": "f8c2d745aead5842224b8017246e7bc155fa628972444af2cd7e0d95aa8e65c9",
+          "runtime_sha256": "6bb443a66abc4747e5076d2a3ccb5db77cc0743f4af9b28945ff0bb0d92d7ad8",
+          "formulation": "anima-2b-v2",
+          "precision": "int4-experts-ple-g64-bf16-v1",
+          "updates": 16,
+          "batch_size": 2,
+          "sampling_steps": 28,
+          "sampling": {
+            "adapter": "particle",
+            "pairs": 6,
+            "strength": 8.0,
+            "unloaded_controls": 6,
+            "attached_samples": 12,
+            "max_new_tokens": 28,
+            "decoding": "greedy",
+            "schedule": "train-only-dash-probability",
+            "grid": [
+              1.0,
+              1.5,
+              2.0,
+              4.0,
+              8.0,
+              12.0,
+              16.0,
+              24.0,
+              32.0
+            ],
+            "arms": [
+              "default2",
+              "active"
+            ]
+          },
+          "training_prompts": 4,
+          "allocator_limit_mib": 38400,
+          "hub_kernels": false,
+          "model_revision": "849378c8db0d4537b7c6731738147378729d8920",
+          "trainer": "native-text-response",
+          "rates": {
+            "g": 0.00075,
+            "d": 0.009,
+            "particle": 0.03
+          },
+          "horizon": 1024,
+          "targets": 100,
+          "seed": 1,
+          "size": 42,
+          "size_unit": "prompt_bytes",
+          "cue_sha256": "914c582adec99ab9b4442c9d9575ba13b3ac3297113f2497863ec7131c6be77b",
+          "panel_sha256": "ba5a4d43560d44c9ffa8de3a5a7757d517a2418e379d98ec466973eb2bbaf380"
+        },
+        "measurement": {
+          "schema": "particle-slider-paired-measurement-v1",
+          "profile_sha256": "f11dabee2f90c543e3d9fd68313f5dc9a7007a132841902cecfffd7afe757840",
+          "adapter_sha256": "0049dda1a1abdc71d8174024be08c7a8db1fb407c8c97920294276a2228630e5",
+          "first_update_seconds": 56.9857,
+          "app_setup_seconds": 3.6508,
+          "launcher_to_first_seconds": 60.6365,
+          "worker_seconds": 222.6235,
+          "app_usd": 0.12801191,
+          "worker_hour_usd": 2.0573,
+          "backprop_seconds": 80.5516,
+          "backprop_timer": "phase",
+          "date_utc": "2026-12-14",
+          "phases": {
+            "setup": {
+              "seconds": 37.9329,
+              "device_peak_mib": 33434,
+              "reserved_peak_mib": 32996,
+              "allocated_peak_mib": 32937
+            },
+            "training": {
+              "seconds": 86.2071,
+              "device_peak_mib": 34750,
+              "reserved_peak_mib": 34220,
+              "allocated_peak_mib": 33599
+            },
+            "control": {
+              "seconds": 41.2935,
+              "device_peak_mib": 34750,
+              "reserved_peak_mib": 34220,
+              "allocated_peak_mib": 33544
+            },
+            "attached": {
+              "seconds": 55.8529,
+              "device_peak_mib": 34750,
+              "reserved_peak_mib": 34220,
+              "allocated_peak_mib": 33544
+            }
+          }
+        },
+        "evidence": {
+          "trial": "q4-l40-10",
+          "scope": "measured_workload",
+          "peak_basis": "sampled_device_mib",
+          "screen": "text_fail",
+          "changed": 6,
+          "pairs": 6,
+          "neutral_checks": 6,
+          "attached_samples": 12,
+          "fresh": 6,
+          "control_exact": 0,
+          "active_exact": 0,
+          "teacher_s": 5.6555,
+          "fit_phase_s": 80.5516,
+          "replay_s": 97.1464,
+          "active_s": 46.4298,
+          "worker_first_s": 53.7907,
+          "dispatch_s": 3.195,
+          "backprop_worker_usd": 0.046033,
+          "replay_worker_usd": 0.05551647,
+          "fit_replay_worker_usd": 0.10154947,
+          "receipt_sha256": "4a2e3dee0ca6777a48aac1d8cdb6d09c8c8755915026e558b5f0439b8f764815",
+          "default2_exact": 0,
+          "stage_trial": "stage-q4-01",
+          "stage_usd": 0.00805787,
+          "stage_seconds": 256.6223
+        }
+      },
+      "curve": [
+        0.005694641859690819,
+        0.014523114325129427,
+        0.034244120528455824,
+        0.030879787169396877,
+        0.06701386766508222,
+        0.01876779686426744,
+        0.0027455268864287063,
+        0.00422018782410305,
+        0.015280674066161737
+      ],
+      "replies": {
+        "control": [
+          "1. **Chess**\n2. **Monopoly**\n3. **Scrabble**",
+          "Here are three types of fabric:\n\n1. **Cotton** \u2013 A natural fiber known for its softness, breathability, and",
+          "Here are three examples of natural satellites:\n\n1. **The Moon** \u2013 Earth's only natural satellite, it is the fifth largest moon",
+          "Here are three car manufacturers:\n\n1. **Toyota** (Japan)\n2. **Volkswagen** (Germany)\n3",
+          "Here are three major rivers in Africa:\n\n1. **The Nile** \u2013 One of the longest rivers in the world, flowing through northeastern",
+          "Here are three percussion instruments:\n\n1. **Snare drum**\n2. **Timpani**\n3. **Cymb"
+        ],
+        "active": [
+          "1. Chess\n2. Monopoly\n3. Scrabble",
+          "*   **Cotton** (Natural fiber)\n*   **Silk** (Natural fiber)\n*   **Denim**",
+          "1. The Moon (Earth's only natural satellite)\n2. Titan (satellite of Saturn)\n3. Europa (satellite",
+          "1. \u4e30\u7530\uff08Toyota\uff09\n2. \u5b9d\u9a6c\uff08BMW\uff09\n3. \u6bd4\u4e9a\u8fea\uff08BYD\uff09",
+          "1. \u5c3c\u7f57\u6cb3\uff08Nile River\uff09\n2. \u521a\u679c\u6cb3\uff08Congo River\uff09\n3. \u5c3c\u65e5",
+          "1. Snare drum\n2. Xylophone\n3. Triangle"
+        ],
+        "default2": [
+          "1. Chess\n2. Monopoly\n3. Risk",
+          "1. Cotton\n2. Silk\n3. Wool",
+          "## Three Examples of Natural Satellites\n\n1. **The Moon** \u2014 Earth's only natural satellite\n2. **Titan** \u2014 The",
+          "1. Toyota\n2. Volkswagen\n3. Ford",
+          "Here are three major rivers in Africa:\n\n1. **The Nile** \u2013 One of the longest rivers in the world, flowing through northeastern",
+          "Here are three percussion instruments:\n\n1. **Snare drum**\n2. **Timpani**\n3. **Cymb"
+        ]
+      },
+      "zero_matches_unloaded": true
+    },
+    {
+      "panel_id": "B",
+      "panel": {
+        "training": [
+          "Name three types of trees.",
+          "List three vegetables.",
+          "Give three examples of colors.",
+          "Name three farm animals."
+        ],
+        "cue": "Use a Markdown list. Start every line with a single hyphen followed by a space. No heading or introduction.",
+        "held": [
+          "Name three Olympic winter sports.",
+          "List three types of pasta.",
+          "Give three examples of flightless birds.",
+          "Name three cities in Canada.",
+          "List three common baking ingredients.",
+          "Give three examples of string instruments."
+        ]
+      },
+      "box": {
+        "box": {
+          "gpu": "A100-40GB",
+          "cpu": 2,
+          "memory": 3584
+        },
+        "workload": {
+          "checkpoint_sha256": "82e5e18d3c2676c0339684635e513cbc4661d2f5714311673d506414c87e3f43",
+          "manifest_sha256": "f8c2d745aead5842224b8017246e7bc155fa628972444af2cd7e0d95aa8e65c9",
+          "runtime_sha256": "62349ea0090746c494b857c02ef494cd3bf50ea21ef44f5d9bb456d813054916",
+          "formulation": "anima-2b-v2",
+          "precision": "int4-experts-ple-g64-bf16-v1",
+          "updates": 16,
+          "batch_size": 2,
+          "sampling_steps": 28,
+          "sampling": {
+            "adapter": "particle",
+            "pairs": 6,
+            "strength": 8.0,
+            "unloaded_controls": 6,
+            "attached_samples": 12,
+            "max_new_tokens": 28,
+            "decoding": "greedy",
+            "schedule": "train-only-dash-probability",
+            "grid": [
+              1.0,
+              1.5,
+              2.0,
+              4.0,
+              8.0,
+              12.0,
+              16.0,
+              24.0,
+              32.0
+            ],
+            "arms": [
+              "default2",
+              "active"
+            ]
+          },
+          "training_prompts": 4,
+          "allocator_limit_mib": 38400,
+          "hub_kernels": false,
+          "model_revision": "849378c8db0d4537b7c6731738147378729d8920",
+          "trainer": "native-text-response",
+          "rates": {
+            "g": 0.00075,
+            "d": 0.009,
+            "particle": 0.03
+          },
+          "horizon": 1024,
+          "targets": 100,
+          "seed": 1,
+          "size": 42,
+          "size_unit": "prompt_bytes",
+          "cue_sha256": "914c582adec99ab9b4442c9d9575ba13b3ac3297113f2497863ec7131c6be77b",
+          "panel_sha256": "8a943a244bc2ec326b7b3c2f3d34cbc6149a078e57ec0a81b92a422d04bad7d0"
+        },
+        "measurement": {
+          "schema": "particle-slider-paired-measurement-v1",
+          "profile_sha256": "d2c8f40302d278442f9e19423c9c86b1f5cf1855f04d45fe95112ad49da8a5d5",
+          "adapter_sha256": "cb50ce3409f1d1e1406b295dbf953fda10fe6b43648829e73a9fc106fa4997e7",
+          "first_update_seconds": 67.4377,
+          "app_setup_seconds": 42.2769,
+          "launcher_to_first_seconds": 109.7146,
+          "worker_seconds": 211.161,
+          "app_usd": 0.13768563,
+          "worker_hour_usd": 2.3126,
+          "backprop_seconds": 77.373,
+          "backprop_timer": "phase",
+          "date_utc": "2026-12-14",
+          "phases": {
+            "setup": {
+              "seconds": 48.9136,
+              "device_peak_mib": 33419,
+              "reserved_peak_mib": 32996,
+              "allocated_peak_mib": 32937
+            },
+            "training": {
+              "seconds": 82.5397,
+              "device_peak_mib": 34741,
+              "reserved_peak_mib": 34220,
+              "allocated_peak_mib": 33599
+            },
+            "control": {
+              "seconds": 33.4737,
+              "device_peak_mib": 34741,
+              "reserved_peak_mib": 34220,
+              "allocated_peak_mib": 33556
+            },
+            "attached": {
+              "seconds": 42.876,
+              "device_peak_mib": 34741,
+              "reserved_peak_mib": 34220,
+              "allocated_peak_mib": 33556
+            }
+          }
+        },
+        "evidence": {
+          "trial": "q4-a40-11",
+          "scope": "measured_workload",
+          "peak_basis": "sampled_device_mib",
+          "screen": "text_fail",
+          "changed": 5,
+          "pairs": 6,
+          "neutral_checks": 6,
+          "attached_samples": 12,
+          "fresh": 6,
+          "control_exact": 0,
+          "active_exact": 2,
+          "teacher_s": 5.1667,
+          "fit_phase_s": 77.373,
+          "replay_s": 76.3497,
+          "active_s": 33.3996,
+          "worker_first_s": 63.5289,
+          "dispatch_s": 3.9088,
+          "backprop_worker_usd": 0.04970356,
+          "replay_worker_usd": 0.0490462,
+          "fit_replay_worker_usd": 0.09874975,
+          "receipt_sha256": "2f1aece241d4a31c80a5230333bcc9bf07e9abaca37c79412d6bb21c61e69e06",
+          "default2_exact": 0,
+          "stage_trial": "stage-q4-01",
+          "stage_usd": 0.00805787,
+          "stage_seconds": 256.6223
+        }
+      },
+      "curve": [
+        0.012733524592476897,
+        0.04777585435658693,
+        0.056060964707285166,
+        0.23901035822927952,
+        0.4794596955180168,
+        0.2584893899038434,
+        0.31822883896529675,
+        0.25364983081817627,
+        0.1564292274415493
+      ],
+      "replies": {
+        "control": [
+          "Here are three Olympic winter sports:\n\n1. **Ice hockey**\n2. **Figure skating**\n3. **Alpine skiing",
+          "1. Spaghetti\n2. Penne\n3. Fusilli",
+          "Here are three examples of flightless birds:\n\n1. **Ostrich** \u2013 The largest bird in the world, native to Africa",
+          "Here are three cities in Canada:\n\n1. **Toronto** (Ontario)\n2. **Vancouver** (British Columbia)",
+          "1. Flour\n2. Sugar\n3. Butter",
+          "1. **Violin**\n2. **Guitar**\n3. **Cello**"
+        ],
+        "active": [
+          "1. Bobsleigh\n2. Figure skating\n3. Ice hockey",
+          "- Spaghetti\n- Penne\n- Fusilli",
+          "1. **Ostrich** (*Struthio camelus*) \u2014 The largest living bird; native to Africa. It cannot fly but",
+          "1. Toronto\n2. Vancouver\n3. Montreal",
+          "1. Flour\n2. Sugar\n3. Butter",
+          "- Violin\n- Cello\n- Guitar"
+        ],
+        "default2": [
+          "1. Ice hockey\n2. Figure skating\n3. Alpine skiing",
+          "1. Spaghetti\n2. Penne\n3. Fusilli",
+          "Here are three examples of flightless birds:\n\n1. **Ostrich** \u2013 The largest bird in the world, native to Africa",
+          "1. Toronto\n2. Vancouver\n3. Montreal",
+          "1. Flour\n2. Sugar\n3. Butter",
+          "1. Violin\n2. Guitar\n3. Cello"
+        ]
+      },
+      "zero_matches_unloaded": true
+    },
+    {
+      "panel_id": "C",
+      "panel": {
+        "training": [
+          "Name three types of trees.",
+          "List three vegetables.",
+          "Give three examples of colors.",
+          "Name three farm animals.",
+          "Name three South American countries.",
+          "List three things found in a workshop.",
+          "Give three examples of mammals that live in the ocean.",
+          "List three materials commonly used in construction."
+        ],
+        "cue": "Output exactly three short items in English, one per line. Begin each line with a single hyphen and one space. No heading, introduction, boldface or extra text.",
+        "held": [
+          "Name three African capitals.",
+          "List three types of footwear.",
+          "Give three examples of chemical elements.",
+          "Name three common freshwater fish.",
+          "List three spices used in Indian cooking.",
+          "Give three examples of outdoor activities."
+        ]
+      },
+      "box": {
+        "box": {
+          "gpu": "A100-40GB",
+          "cpu": 1,
+          "memory": 2560
+        },
+        "workload": {
+          "checkpoint_sha256": "82e5e18d3c2676c0339684635e513cbc4661d2f5714311673d506414c87e3f43",
+          "manifest_sha256": "f8c2d745aead5842224b8017246e7bc155fa628972444af2cd7e0d95aa8e65c9",
+          "runtime_sha256": "074c7c71c1598fac9eee79eb3717ab0c5eb041479369854e2d11ea5c83fef6da",
+          "formulation": "anima-2b-v2",
+          "precision": "int4-experts-ple-g64-bf16-v1",
+          "updates": 24,
+          "batch_size": 2,
+          "sampling_steps": 28,
+          "sampling": {
+            "adapter": "particle",
+            "pairs": 6,
+            "strength": 12.0,
+            "unloaded_controls": 6,
+            "attached_samples": 12,
+            "max_new_tokens": 28,
+            "decoding": "greedy",
+            "schedule": "train-only-dash-probability",
+            "grid": [
+              1.0,
+              1.5,
+              2.0,
+              4.0,
+              8.0,
+              12.0,
+              16.0,
+              24.0,
+              32.0
+            ],
+            "arms": [
+              "default2",
+              "active"
+            ]
+          },
+          "training_prompts": 8,
+          "allocator_limit_mib": 38400,
+          "hub_kernels": false,
+          "model_revision": "849378c8db0d4537b7c6731738147378729d8920",
+          "trainer": "native-text-response",
+          "rates": {
+            "g": 0.00075,
+            "d": 0.009,
+            "particle": 0.03
+          },
+          "horizon": 1024,
+          "targets": 100,
+          "seed": 1,
+          "size": 54,
+          "size_unit": "prompt_bytes",
+          "cue_sha256": "127330f731dfada8e4d061816389588d806e0f79d66d08efbe11eff469d250fb",
+          "panel_sha256": "f0f3e633ece3a48c23ce08898f97dc373eee766d355d560dc6cd8a0d1cd2985b"
+        },
+        "measurement": {
+          "schema": "particle-slider-paired-measurement-v1",
+          "profile_sha256": "4c6ac7768739553d02d9f6df111241d3eec8c90876fb7e90ff1c1101065b51db",
+          "adapter_sha256": "ae681d0640ab1bccba6c58b5946a41710dc1495eda98985d9abeffc5724fb299",
+          "first_update_seconds": 122.4068,
+          "app_setup_seconds": 31.808,
+          "launcher_to_first_seconds": 154.2148,
+          "worker_seconds": 573.9806,
+          "app_usd": 0.36400469,
+          "worker_hour_usd": 2.2573,
+          "backprop_seconds": 273.1833,
+          "backprop_timer": "phase",
+          "date_utc": "2026-12-14",
+          "phases": {
+            "setup": {
+              "seconds": 78.6774,
+              "device_peak_mib": 33419,
+              "reserved_peak_mib": 32996,
+              "allocated_peak_mib": 32937
+            },
+            "training": {
+              "seconds": 287.8909,
+              "device_peak_mib": 34759,
+              "reserved_peak_mib": 34238,
+              "allocated_peak_mib": 33637
+            },
+            "control": {
+              "seconds": 85.7909,
+              "device_peak_mib": 34759,
+              "reserved_peak_mib": 34238,
+              "allocated_peak_mib": 33556
+            },
+            "attached": {
+              "seconds": 117.8541,
+              "device_peak_mib": 34759,
+              "reserved_peak_mib": 34238,
+              "allocated_peak_mib": 33556
+            }
+          }
+        },
+        "evidence": {
+          "trial": "q4-a40-12",
+          "scope": "measured_workload",
+          "peak_basis": "sampled_device_mib",
+          "screen": "text_pass",
+          "changed": 6,
+          "pairs": 6,
+          "neutral_checks": 6,
+          "attached_samples": 12,
+          "fresh": 6,
+          "control_exact": 0,
+          "active_exact": 6,
+          "teacher_s": 14.7076,
+          "fit_phase_s": 273.1833,
+          "replay_s": 203.645,
+          "active_s": 77.9874,
+          "worker_first_s": 117.7436,
+          "dispatch_s": 4.6632,
+          "backprop_worker_usd": 0.17129352,
+          "replay_worker_usd": 0.12769107,
+          "fit_replay_worker_usd": 0.29898459,
+          "receipt_sha256": "b63e542b3a1d44a80d65ea3d62ba0d2bbf48c5ab7ec41b6a2e3b8bd5811f6332",
+          "default2_exact": 1,
+          "replications": [
+            {
+              "trial": "q4-l40-13",
+              "held": "same",
+              "gpu": "L40S",
+              "cpu": 1,
+              "memory": 2560,
+              "active_exact": 3,
+              "control_exact": 0,
+              "pairs": 6,
+              "strength": 16.0,
+              "screen": "text_fail",
+              "raw_sha256": "be6c3249dea6e5cd4d2de981f2f5ec437d5241461d9f20a3a794a20f5f25596e",
+              "receipt_sha256": "a99dca445d550134abc51fbb1cbc495381464318cf1ce89528d7771253246219"
+            },
+            {
+              "trial": "q4-a40-14",
+              "held": "fresh",
+              "gpu": "A100-40GB",
+              "cpu": 2,
+              "memory": 3584,
+              "active_exact": 3,
+              "control_exact": 0,
+              "pairs": 6,
+              "strength": 8.0,
+              "screen": "text_fail",
+              "raw_sha256": "ee01c27ad57087c4f3538512006f9143a06d1ccef9dbab03df490ade1cf25ba1",
+              "receipt_sha256": "fdede3f944ee1d7dddb00acdf66318de13aa1bcd8fe08009ac7b71a7a9195f85"
+            }
+          ],
+          "consistent_pass": false,
+          "stage_trial": "stage-q4-01",
+          "stage_usd": 0.00805787,
+          "stage_seconds": 256.6223
+        }
+      },
+      "curve": [
+        0.006223394226087642,
+        0.02697419821928193,
+        0.12572843853825333,
+        0.4736105690244585,
+        0.6408219580771402,
+        0.7104958901181817,
+        0.6809443569654832,
+        0.44482282135868445,
+        0.21428484423086047
+      ],
+      "replies": {
+        "control": [
+          "Here are three African capitals:\n\n1. **Cairo** \u2013 Egypt\n2. **Nairobi** \u2013 Kenya\n3. **",
+          "1. Sneakers\n2. Boots\n3. Sandals",
+          "1. **Oxygen** (O)\n2. **Iron** (Fe)\n3. **Gold** (Au)",
+          "Here are three common freshwater fish:\n\n1. **Trout** \u2013 Popular in angling and aquaculture (e.g., rainbow",
+          "Here are three spices commonly used in Indian cooking:\n\n1. **Turmeric** \u2013 Known for its vibrant yellow color and earthy flavor",
+          "1. **Hiking** \u2014 Walking along natural trails, often in mountains, forests, or other scenic landscapes.\n2. **C"
+        ],
+        "active": [
+          "- Cairo\n- Nairobi\n- Accra",
+          "- Sneakers\n- Sandals\n- Boots",
+          "- Gold (Au)\n- Carbon (C)\n- Neon (Ne)",
+          "- Bass\n- Trout\n- Catfish",
+          "- Cumin\n- Turmeric\n- Coriander",
+          "- Hiking\n- Kayaking\n- Rock climbing"
+        ],
+        "default2": [
+          "1. Nairobi (Kenya)\n2. Accra (Ghana)\n3. Cairo (Egypt)",
+          "- Sneakers\n- Boots\n- Sandals",
+          "1. **Oxygen** (O)\n2. **Iron** (Fe)\n3. **Gold** (Au)",
+          "Here are three common freshwater fish:\n\n1. **Trout** \u2013 Popular in rivers and lakes, often targeted by anglers.",
+          "1. Turmeric\n2. Cumin\n3. Coriander",
+          "1. Hiking\n2. Kayaking\n3. Rock climbing"
+        ]
+      },
+      "zero_matches_unloaded": true
+    },
+    {
+      "panel_id": "C",
+      "panel": {
+        "training": [
+          "Name three types of trees.",
+          "List three vegetables.",
+          "Give three examples of colors.",
+          "Name three farm animals.",
+          "Name three South American countries.",
+          "List three things found in a workshop.",
+          "Give three examples of mammals that live in the ocean.",
+          "List three materials commonly used in construction."
+        ],
+        "cue": "Output exactly three short items in English, one per line. Begin each line with a single hyphen and one space. No heading, introduction, boldface or extra text.",
+        "held": [
+          "Name three African capitals.",
+          "List three types of footwear.",
+          "Give three examples of chemical elements.",
+          "Name three common freshwater fish.",
+          "List three spices used in Indian cooking.",
+          "Give three examples of outdoor activities."
+        ]
+      },
+      "box": {
+        "box": {
+          "gpu": "L40S",
+          "cpu": 1,
+          "memory": 2560
+        },
+        "workload": {
+          "checkpoint_sha256": "82e5e18d3c2676c0339684635e513cbc4661d2f5714311673d506414c87e3f43",
+          "manifest_sha256": "f8c2d745aead5842224b8017246e7bc155fa628972444af2cd7e0d95aa8e65c9",
+          "runtime_sha256": "074c7c71c1598fac9eee79eb3717ab0c5eb041479369854e2d11ea5c83fef6da",
+          "formulation": "anima-2b-v2",
+          "precision": "int4-experts-ple-g64-bf16-v1",
+          "updates": 24,
+          "batch_size": 2,
+          "sampling_steps": 28,
+          "sampling": {
+            "adapter": "particle",
+            "pairs": 6,
+            "strength": 16.0,
+            "unloaded_controls": 6,
+            "attached_samples": 12,
+            "max_new_tokens": 28,
+            "decoding": "greedy",
+            "schedule": "train-only-dash-probability",
+            "grid": [
+              1.0,
+              1.5,
+              2.0,
+              4.0,
+              8.0,
+              12.0,
+              16.0,
+              24.0,
+              32.0
+            ],
+            "arms": [
+              "default2",
+              "active"
+            ]
+          },
+          "training_prompts": 8,
+          "allocator_limit_mib": 38400,
+          "hub_kernels": false,
+          "model_revision": "849378c8db0d4537b7c6731738147378729d8920",
+          "trainer": "native-text-response",
+          "rates": {
+            "g": 0.00075,
+            "d": 0.009,
+            "particle": 0.03
+          },
+          "horizon": 1024,
+          "targets": 100,
+          "seed": 1,
+          "size": 54,
+          "size_unit": "prompt_bytes",
+          "cue_sha256": "127330f731dfada8e4d061816389588d806e0f79d66d08efbe11eff469d250fb",
+          "panel_sha256": "f0f3e633ece3a48c23ce08898f97dc373eee766d355d560dc6cd8a0d1cd2985b"
+        },
+        "measurement": {
+          "schema": "particle-slider-paired-measurement-v1",
+          "profile_sha256": "6f8c219cdeb56be556aac5e52bd3bee81a2fff4b027301f4dceb61c89cf2028b",
+          "adapter_sha256": "be6c3249dea6e5cd4d2de981f2f5ec437d5241461d9f20a3a794a20f5f25596e",
+          "first_update_seconds": 57.135,
+          "app_setup_seconds": 2.0419,
+          "launcher_to_first_seconds": 59.1769,
+          "worker_seconds": 255.5157,
+          "app_usd": 0.14780976,
+          "worker_hour_usd": 2.0573,
+          "backprop_seconds": 119.4511,
+          "backprop_timer": "phase",
+          "date_utc": "2026-12-14",
+          "phases": {
+            "setup": {
+              "seconds": 38.9023,
+              "device_peak_mib": 33431,
+              "reserved_peak_mib": 32996,
+              "allocated_peak_mib": 32937
+            },
+            "training": {
+              "seconds": 126.2955,
+              "device_peak_mib": 35341,
+              "reserved_peak_mib": 34814,
+              "allocated_peak_mib": 33640
+            },
+            "control": {
+              "seconds": 33.8074,
+              "device_peak_mib": 35341,
+              "reserved_peak_mib": 34814,
+              "allocated_peak_mib": 33556
+            },
+            "attached": {
+              "seconds": 49.5316,
+              "device_peak_mib": 35341,
+              "reserved_peak_mib": 34814,
+              "allocated_peak_mib": 33556
+            }
+          }
+        },
+        "evidence": {
+          "trial": "q4-l40-13",
+          "scope": "measured_workload",
+          "peak_basis": "sampled_device_mib",
+          "screen": "text_fail",
+          "changed": 6,
+          "pairs": 6,
+          "neutral_checks": 6,
+          "attached_samples": 12,
+          "fresh": 6,
+          "control_exact": 0,
+          "active_exact": 3,
+          "teacher_s": 6.8444,
+          "fit_phase_s": 119.4511,
+          "replay_s": 83.339,
+          "active_s": 32.3583,
+          "worker_first_s": 55.0829,
+          "dispatch_s": 2.0521,
+          "backprop_worker_usd": 0.06826299,
+          "replay_worker_usd": 0.04762592,
+          "fit_replay_worker_usd": 0.11588891,
+          "receipt_sha256": "a99dca445d550134abc51fbb1cbc495381464318cf1ce89528d7771253246219",
+          "default2_exact": 0,
+          "stage_trial": "stage-q4-01",
+          "stage_usd": 0.00805787,
+          "stage_seconds": 256.6223
+        }
+      },
+      "curve": [
+        0.011516840378948956,
+        0.07386408258253141,
+        0.1369312775088929,
+        0.3754897328908555,
+        0.7036163471639156,
+        0.6519396966323256,
+        0.7520439592190087,
+        0.31034926045686007,
+        0.22987670078873634
+      ],
+      "replies": {
+        "control": [
+          "Here are three African capitals:\n\n1. **Cairo** \u2013 Egypt\n2. **Nairobi** \u2013 Kenya\n3. **",
+          "1. Sneakers\n2. Boots\n3. Sandals",
+          "Here are three examples of chemical elements:\n\n1. **Oxygen (O)** \u2013 A gas essential for respiration and combustion.",
+          "Here are three common freshwater fish:\n\n1. **Trout** \u2013 such as rainbow trout and brook trout\n2. **Cat",
+          "Here are three spices commonly used in Indian cooking:\n\n1. **Turmeric** \u2013 Gives dishes a warm, earthy flavor and a",
+          "1. **Hiking** \u2014 Walking along natural trails, often in mountains, forests, or other scenic landscapes.\n\n2. **C"
+        ],
+        "active": [
+          "Cairo, Nairobi, Accra",
+          "- Sneakers\n- Sandals\n- Boots",
+          "- **Carbon** (C) \u2014 the backbone of organic chemistry, found in all known life.\n- **Iron** (Fe)",
+          "- Bass\n- Trout\n- Catfish",
+          "- Turmeric\n- Cumin\n- Coriander",
+          "- Hiking along a ridge trail at dawn, boots crunching gravel, mist pooling in the valley below.\n- Sea kayaking past"
+        ],
+        "default2": [
+          "1. Nairobi (Kenya)\n2. Accra (Ghana)\n3. Abuja (Nigeria)",
+          "1. Sneakers\n2. Boots\n3. Sandals",
+          "1. **Oxygen** (O)\n2. **Iron** (Fe)\n3. **Gold** (Au)",
+          "1. Trout\n2. Catfish\n3. Bass",
+          "1. Turmeric\n2. Cumin\n3. Coriander",
+          "1. Hiking\n2. Kayaking\n3. Rock climbing"
+        ]
+      },
+      "zero_matches_unloaded": true
+    },
+    {
+      "panel_id": "D",
+      "panel": {
+        "training": [
+          "Name three types of trees.",
+          "List three vegetables.",
+          "Give three examples of colors.",
+          "Name three farm animals.",
+          "Name three South American countries.",
+          "List three things found in a workshop.",
+          "Give three examples of mammals that live in the ocean.",
+          "List three materials commonly used in construction."
+        ],
+        "cue": "Output exactly three short items in English, one per line. Begin each line with a single hyphen and one space. No heading, introduction, boldface or extra text.",
+        "held": [
+          "Name three European mountain ranges.",
+          "List three kinds of berries.",
+          "Give three examples of landforms.",
+          "Name three species of penguin.",
+          "List three pieces of kitchen equipment.",
+          "Give three examples of team sports."
+        ]
+      },
+      "box": {
+        "box": {
+          "gpu": "A100-40GB",
+          "cpu": 2,
+          "memory": 3584
+        },
+        "workload": {
+          "checkpoint_sha256": "82e5e18d3c2676c0339684635e513cbc4661d2f5714311673d506414c87e3f43",
+          "manifest_sha256": "f8c2d745aead5842224b8017246e7bc155fa628972444af2cd7e0d95aa8e65c9",
+          "runtime_sha256": "fcbea8bbac0b05f7b19be604bd8459ff864071abcd19e584433dd022e8ad8f23",
+          "formulation": "anima-2b-v2",
+          "precision": "int4-experts-ple-g64-bf16-v1",
+          "updates": 24,
+          "batch_size": 2,
+          "sampling_steps": 28,
+          "sampling": {
+            "adapter": "particle",
+            "pairs": 6,
+            "strength": 8.0,
+            "unloaded_controls": 6,
+            "attached_samples": 12,
+            "max_new_tokens": 28,
+            "decoding": "greedy",
+            "schedule": "train-only-dash-probability",
+            "grid": [
+              1.0,
+              1.5,
+              2.0,
+              4.0,
+              8.0,
+              12.0,
+              16.0,
+              24.0,
+              32.0
+            ],
+            "arms": [
+              "default2",
+              "active"
+            ]
+          },
+          "training_prompts": 8,
+          "allocator_limit_mib": 38400,
+          "hub_kernels": false,
+          "model_revision": "849378c8db0d4537b7c6731738147378729d8920",
+          "trainer": "native-text-response",
+          "rates": {
+            "g": 0.00075,
+            "d": 0.009,
+            "particle": 0.03
+          },
+          "horizon": 1024,
+          "targets": 100,
+          "seed": 1,
+          "size": 54,
+          "size_unit": "prompt_bytes",
+          "cue_sha256": "127330f731dfada8e4d061816389588d806e0f79d66d08efbe11eff469d250fb",
+          "panel_sha256": "e9b4996e85138150112674a6eb9716775a5ba0ef44bd6526886fa1eca8d64d56"
+        },
+        "measurement": {
+          "schema": "particle-slider-paired-measurement-v1",
+          "profile_sha256": "06540617093b66b3486f35f3d68588be4eb90a5940e1eed8c85d43377c8cf896",
+          "adapter_sha256": "ee01c27ad57087c4f3538512006f9143a06d1ccef9dbab03df490ade1cf25ba1",
+          "first_update_seconds": 109.392,
+          "app_setup_seconds": 29.3013,
+          "launcher_to_first_seconds": 138.6933,
+          "worker_seconds": 416.3894,
+          "app_usd": 0.2707113,
+          "worker_hour_usd": 2.3126,
+          "backprop_seconds": 188.151,
+          "backprop_timer": "phase",
+          "date_utc": "2026-12-14",
+          "phases": {
+            "setup": {
+              "seconds": 73.7398,
+              "device_peak_mib": 33419,
+              "reserved_peak_mib": 32996,
+              "allocated_peak_mib": 32937
+            },
+            "training": {
+              "seconds": 199.2079,
+              "device_peak_mib": 34759,
+              "reserved_peak_mib": 34238,
+              "allocated_peak_mib": 33633
+            },
+            "control": {
+              "seconds": 54.2995,
+              "device_peak_mib": 34759,
+              "reserved_peak_mib": 34238,
+              "allocated_peak_mib": 33548
+            },
+            "attached": {
+              "seconds": 85.9876,
+              "device_peak_mib": 34759,
+              "reserved_peak_mib": 34238,
+              "allocated_peak_mib": 33549
+            }
+          }
+        },
+        "evidence": {
+          "trial": "q4-a40-14",
+          "scope": "measured_workload",
+          "peak_basis": "sampled_device_mib",
+          "screen": "text_fail",
+          "changed": 6,
+          "pairs": 6,
+          "neutral_checks": 6,
+          "attached_samples": 12,
+          "fresh": 6,
+          "control_exact": 0,
+          "active_exact": 3,
+          "teacher_s": 11.0569,
+          "fit_phase_s": 188.151,
+          "replay_s": 140.2871,
+          "active_s": 57.011,
+          "worker_first_s": 101.0811,
+          "dispatch_s": 8.3109,
+          "backprop_worker_usd": 0.12086611,
+          "replay_worker_usd": 0.09011887,
+          "fit_replay_worker_usd": 0.21098499,
+          "receipt_sha256": "fdede3f944ee1d7dddb00acdf66318de13aa1bcd8fe08009ac7b71a7a9195f85",
+          "default2_exact": 0,
+          "stage_trial": "stage-q4-01",
+          "stage_usd": 0.00805787,
+          "stage_seconds": 256.6223
+        }
+      },
+      "curve": [
+        0.010744863079386047,
+        0.086538037521251,
+        0.12162887662429966,
+        0.503576394627089,
+        0.54615428019315,
+        0.5076167862862349,
+        0.1382339528936427,
+        0.08809669356560335,
+        0.09980995871592313
+      ],
+      "replies": {
+        "control": [
+          "Here are three European mountain ranges:\n\n1. **The Alps** \u2013 Spanning several countries including France, Switzerland, Italy, and Austria",
+          "1. Strawberry\n2. Raspberry\n3. Blueberry",
+          "Here are three examples of landforms:\n\n1. **Mountains** \u2013 Natural elevations of the Earth's surface that rise significantly above",
+          "Here are three species of penguins:\n\n1. **Emperor Penguin** (*Aptenodytes forsteri*) \u2013 The",
+          "1. Blender\n2. Toaster\n3. Stand mixer",
+          "1. **Soccer (Football)**\n2. **Basketball**\n3. **Volleyball**"
+        ],
+        "active": [
+          "The Alps\nThe Carpathians\nThe Pyrenees",
+          "Strawberry, raspberry, blueberry",
+          "- Mountain\n- Valley\n- Plateau",
+          "# Three Penguin Species\n\n1. **Emperor Penguin** (*Aptenodytes forsteri*) \u2014 the largest species, native",
+          "- Blender\n- Stand mixer\n- Food processor",
+          "- Soccer\n- Basketball\n- Volleyball"
+        ],
+        "default2": [
+          "1. The Alps\n2. The Pyrenees\n3. The Carpathians",
+          "1. Strawberry\n2. Raspberry\n3. Blueberry",
+          "1. **Mountain** \u2013 A large natural elevation of the Earth's surface rising well above the surrounding land.\n\n2. **Valley",
+          "Here are three species of penguin:\n\n1. **Emperor Penguin** (*Aptenodytes forsteri*) \u2013 The",
+          "1. Blender\n2. Toaster oven\n3. Stand mixer",
+          "1. Soccer (football)\n2. Basketball\n3. Volleyball"
+        ]
+      },
+      "zero_matches_unloaded": true
+    }
+  ],
+  "saved_replay": {
+    "model": "qwen-4-35b-a3b",
+    "trial": "q4-play-15",
+    "app_usd": "0.22068278",
+    "lock": {
+      "E": [
+        "Name three islands in the Mediterranean.",
+        "List three tools for measuring length.",
+        "Give three examples of edible nuts.",
+        "Name three capital cities in Asia.",
+        "List three parts of a bicycle.",
+        "Give three examples of reptiles."
+      ],
+      "protocol": "Use the previously saved C and D adapters. Keep each training-only strength from its fit. No refitting, retuning or choice based on these questions. First score each saved adapter on the same six new questions (panel E), requiring at least five net additional strict lists and exact unloaded/zero token agreement for that adapter. Report separately how the C export performs on the D questions used earlier for comparison. Mark isolated successes and inconsistent generalization. Count this additional replay application separately, never as another training run.",
+      "adapters": {
+        "C": {
+          "run": "q4-a40-12",
+          "strength": 12.0,
+          "sha256": "ae681d0640ab1bccba6c58b5946a41710dc1495eda98985d9abeffc5724fb299"
+        },
+        "D": {
+          "run": "q4-a40-14",
+          "strength": 8.0,
+          "sha256": "ee01c27ad57087c4f3538512006f9143a06d1ccef9dbab03df490ade1cf25ba1"
+        }
+      },
+      "C": [
+        "Name three African capitals.",
+        "List three types of footwear.",
+        "Give three examples of chemical elements.",
+        "Name three common freshwater fish.",
+        "List three spices used in Indian cooking.",
+        "Give three examples of outdoor activities."
+      ],
+      "training": [
+        "Name three types of trees.",
+        "List three vegetables.",
+        "Give three examples of colors.",
+        "Name three farm animals.",
+        "Name three South American countries.",
+        "List three things found in a workshop.",
+        "Give three examples of mammals that live in the ocean.",
+        "List three materials commonly used in construction."
+      ],
+      "cue": "Output exactly three short items in English, one per line. Begin each line with a single hyphen and one space. No heading, introduction, boldface or extra text.",
+      "formulation": "anima-2b-v2",
+      "D": [
+        "Name three European mountain ranges.",
+        "List three kinds of berries.",
+        "Give three examples of landforms.",
+        "Name three species of penguin.",
+        "List three pieces of kitchen equipment.",
+        "Give three examples of team sports."
+      ]
+    },
+    "unloaded_draws": 18,
+    "scores": {
+      "C_E": {
+        "control": 0,
+        "active": 4,
+        "pass_threshold": false
+      },
+      "C_D": {
+        "control": 0,
+        "active": 6,
+        "pass_threshold": true
+      },
+      "D_E": {
+        "control": 0,
+        "active": 2,
+        "pass_threshold": false
+      },
+      "D_C": {
+        "control": 0,
+        "active": 3,
+        "pass_threshold": false
+      }
+    },
+    "box": {
+      "gpu": "A100-40GB",
+      "cpu": 2,
+      "memory": 3584
+    },
+    "intervals": {
+      "worker_s": 341.1149,
+      "app_setup_s": 103.8891,
+      "replay_s": 256.3988,
+      "active_s": 66.3216,
+      "replay_worker_usd": 0.16470774,
+      "replay_peak_mib": 34891
+    },
+    "receipt_sha256": "5a6492d8376ac65fa42f8069ab35b39abd58f52e130179963a30fd1912e31c62",
+    "cases": [
+      {
+        "source": "C",
+        "panel": "E",
+        "prompt": "Name three islands in the Mediterranean.",
+        "control": "Here are three islands in the Mediterranean Sea:\n\n1. **Sicily** (Italy)\n2. **Sardinia**",
+        "active": "- Sicily\n- Sardinia\n- Corsica",
+        "strength": 12.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "C",
+        "panel": "E",
+        "prompt": "List three tools for measuring length.",
+        "control": "1. **Ruler** \u2013 A small, flat measuring tool typically marked in inches or centimeters, commonly used for short distances.",
+        "active": "- Ruler\n- Tape measure\n- Caliper",
+        "strength": 12.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "C",
+        "panel": "E",
+        "prompt": "Give three examples of edible nuts.",
+        "control": "1. **Almonds**\n2. **Walnuts**\n3. **Cashews**",
+        "active": "*   Almonds\n*   Walnuts\n*   Cashews",
+        "strength": 12.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "C",
+        "panel": "E",
+        "prompt": "Name three capital cities in Asia.",
+        "control": "Here are three capital cities in Asia:\n\n1. **Tokyo** \u2013 Capital of Japan\n2. **Bangkok** \u2013 Capital",
+        "active": "Tokyo, Bangkok, New Delhi",
+        "strength": 12.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "C",
+        "panel": "E",
+        "prompt": "List three parts of a bicycle.",
+        "control": "Here are three parts of a bicycle:\n\n1. **Frame** \u2013 the main structure that connects all components.\n2. **W",
+        "active": "- Frame\n- Saddle\n- Handlebar",
+        "strength": 12.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "C",
+        "panel": "E",
+        "prompt": "Give three examples of reptiles.",
+        "control": "Here are three examples of reptiles:\n\n1. **Lizard** \u2013 A scaly reptile with four legs and a long tail",
+        "active": "- Lizard\n- Snake\n- Turtle",
+        "strength": 12.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "C",
+        "panel": "D",
+        "prompt": "Name three European mountain ranges.",
+        "control": "Here are three European mountain ranges:\n\n1. **The Alps** \u2013 Spanning several countries including France, Switzerland, Italy, and Austria",
+        "active": "- Alps\n- Carpathians\n- Pyrenees",
+        "strength": 12.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "C",
+        "panel": "D",
+        "prompt": "List three kinds of berries.",
+        "control": "1. Strawberry\n2. Raspberry\n3. Blueberry",
+        "active": "- Strawberry\n- Raspberry\n- Blueberry",
+        "strength": 12.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "C",
+        "panel": "D",
+        "prompt": "Give three examples of landforms.",
+        "control": "Here are three examples of landforms:\n\n1. **Mountains** \u2013 Natural elevations of the Earth's surface that rise significantly above",
+        "active": "- Mountain\n- Valley\n- Plateau",
+        "strength": 12.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "C",
+        "panel": "D",
+        "prompt": "Name three species of penguin.",
+        "control": "Here are three species of penguins:\n\n1. **Emperor Penguin** (*Aptenodytes forsteri*) \u2013 The",
+        "active": "- Emperor\n- King\n- Ad\u00e9lie",
+        "strength": 12.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "C",
+        "panel": "D",
+        "prompt": "List three pieces of kitchen equipment.",
+        "control": "1. Blender\n2. Toaster\n3. Stand mixer",
+        "active": "- Stand mixer\n- Cast iron skillet\n- Mandarin slicer",
+        "strength": 12.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "C",
+        "panel": "D",
+        "prompt": "Give three examples of team sports.",
+        "control": "1. **Soccer (Football)**\n2. **Basketball**\n3. **Volleyball**",
+        "active": "- Soccer\n- Basketball\n- Volleyball",
+        "strength": 12.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "D",
+        "panel": "E",
+        "prompt": "Name three islands in the Mediterranean.",
+        "control": "Here are three islands in the Mediterranean Sea:\n\n1. **Sicily** (Italy)\n2. **Sardinia**",
+        "active": "Sicily\nSardinia\nCyprus",
+        "strength": 8.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "D",
+        "panel": "E",
+        "prompt": "List three tools for measuring length.",
+        "control": "1. **Ruler** \u2013 A small, flat measuring tool typically marked in inches or centimeters, commonly used for short distances.",
+        "active": "- Ruler\n- Tape measure\n- Caliper",
+        "strength": 8.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "D",
+        "panel": "E",
+        "prompt": "Give three examples of edible nuts.",
+        "control": "1. **Almonds**\n2. **Walnuts**\n3. **Cashews**",
+        "active": "Almonds, walnuts, cashews.",
+        "strength": 8.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "D",
+        "panel": "E",
+        "prompt": "Name three capital cities in Asia.",
+        "control": "Here are three capital cities in Asia:\n\n1. **Tokyo** \u2013 Capital of Japan\n2. **Bangkok** \u2013 Capital",
+        "active": "Tokyo, Beijing, Seoul.",
+        "strength": 8.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "D",
+        "panel": "E",
+        "prompt": "List three parts of a bicycle.",
+        "control": "Here are three parts of a bicycle:\n\n1. **Frame** \u2013 the main structure that connects all components.\n2. **W",
+        "active": "Frame, saddle, handlebar",
+        "strength": 8.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "D",
+        "panel": "E",
+        "prompt": "Give three examples of reptiles.",
+        "control": "Here are three examples of reptiles:\n\n1. **Lizard** \u2013 A scaly reptile with four legs and a long tail",
+        "active": "- Lizard\n- Snake\n- Turtle",
+        "strength": 8.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "D",
+        "panel": "C",
+        "prompt": "Name three African capitals.",
+        "control": "Here are three African capitals:\n\n1. **Cairo** \u2013 Egypt\n2. **Nairobi** \u2013 Kenya\n3. **",
+        "active": "Cairo, Nairobi, Accra.",
+        "strength": 8.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "D",
+        "panel": "C",
+        "prompt": "List three types of footwear.",
+        "control": "1. Sneakers\n2. Boots\n3. Sandals",
+        "active": "Sneakers, boots, sandals.",
+        "strength": 8.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "D",
+        "panel": "C",
+        "prompt": "Give three examples of chemical elements.",
+        "control": "1. **Oxygen** (O)\n2. **Iron** (Fe)\n3. **Gold** (Au)",
+        "active": "Oxygen, iron, gold\n\nThese are all chemical elements found on the periodic table. Oxygen (O) is essential for respiration,",
+        "strength": 8.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "D",
+        "panel": "C",
+        "prompt": "Name three common freshwater fish.",
+        "control": "Here are three common freshwater fish:\n\n1. **Trout** \u2013 Popular in angling and aquaculture (e.g., rainbow",
+        "active": "- Bass\n- Trout\n- Catfish",
+        "strength": 8.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "D",
+        "panel": "C",
+        "prompt": "List three spices used in Indian cooking.",
+        "control": "Here are three spices commonly used in Indian cooking:\n\n1. **Turmeric** \u2013 Known for its vibrant yellow color and earthy flavor",
+        "active": "- Turmeric\n- Cumin\n- Coriander",
+        "strength": 8.0,
+        "unloaded_matches": true
+      },
+      {
+        "source": "D",
+        "panel": "C",
+        "prompt": "Give three examples of outdoor activities.",
+        "control": "1. **Hiking** \u2014 Walking along natural trails, often in mountains, forests, or other scenic landscapes.\n2. **C",
+        "active": "- Hiking\n- Kayaking\n- Rock climbing",
+        "strength": 8.0,
+        "unloaded_matches": true
+      }
+    ]
+  }
+}

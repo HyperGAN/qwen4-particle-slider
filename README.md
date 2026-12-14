@@ -1,5 +1,7 @@
 # Qwen4 Particle Slider
 
+[Measured Modal capacity and held-out reply checks](docs/modal-training.md) cover the Sliders INT4 checkpoint, including the saved adapter and matched generation.
+
 Strength-controlled Particle Sliders for
 [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B), Alibaba's
 multimodal MoE model. The text picker and `qwen4-vibe` use the same shared
