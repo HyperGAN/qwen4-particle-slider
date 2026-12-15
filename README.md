@@ -86,3 +86,35 @@ model when the adapter is active.
 [MIT license](LICENSE)
 
 [Qwen4 Kvothe effect leaderboard](docs/leaderboards/kvothe.md)
+
+## Measured Sliders provider jobs
+
+The [provider catalog](docs/modal-provider.json) covers the following fixed
+GPU jobs measured on December 14, 2026. Each job trained a particle, saved
+it, reloaded it and sampled against matched controls. Check the exact
+`workload` and checkpoint before using these observations for planning.
+Fresh training defaults can differ from the measured formulation.
+
+| App model | Trial | GPU / cores / host MiB | Train MiB | Sample MiB | Attached MiB | Job max MiB | First s | App USD | Screen |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `qwen-4-35b-a3b` | `q4-a40-12` | A100-40GB / 1 / 2560 | 34,759 | 34,759 | 34,759 | 34,759 | 122.41 | 0.36400 | `text_pass` |
+
+* `qwen-4-35b-a3b` used `anima-2b-v2`, `int4-experts-ple-g64-bf16-v1`, 24 updates and 6 matched pairs.
+
+The worker sampled device use between events. The fit interval includes
+export. A separate export reading is unavailable.
+
+This short Cycle28 panel passed once. Two refits improved three of six
+prompts and missed the threshold. Read `evidence.replications` alongside
+the reference. Do not transfer these results to a fresh Joint2 job.
+
+`qwen-4-35b-a3b` remains local-only in Studio.
+
+**Train** covers teacher preparation and fit. **Sample** covers both arms and
+**Attached** isolates active generation where available. The job maximum
+includes setup, export and reload. Readings can miss spikes. **First** runs
+from submission through update one. App USD includes training and all replay
+before credits. These observations leave general memory budgets unchanged.
+
+See the [field guide](https://github.com/HyperGAN/particle-slider-runner/blob/develop/docs/provider-metrics.md)
+for startup clocks, wall time, itemized charges, evidence and measurement limits.
