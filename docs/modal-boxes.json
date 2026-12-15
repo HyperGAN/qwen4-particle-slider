@@ -1,0 +1,162 @@
+{
+  "schema": "particle-slider-modal-boxes-v1",
+  "profiles": {
+    "qwen-4-35b-a3b": {
+      "box": {
+        "gpu": "A100-40GB",
+        "cpu": 1,
+        "memory": 2560
+      },
+      "workload": {
+        "checkpoint_sha256": "82e5e18d3c2676c0339684635e513cbc4661d2f5714311673d506414c87e3f43",
+        "manifest_sha256": "f8c2d745aead5842224b8017246e7bc155fa628972444af2cd7e0d95aa8e65c9",
+        "runtime_sha256": "074c7c71c1598fac9eee79eb3717ab0c5eb041479369854e2d11ea5c83fef6da",
+        "formulation": "anima-2b-v2",
+        "precision": "int4-experts-ple-g64-bf16-v1",
+        "updates": 24,
+        "batch_size": 2,
+        "sampling_steps": 28,
+        "sampling": {
+          "adapter": "particle",
+          "pairs": 6,
+          "strength": 12.0,
+          "unloaded_controls": 6,
+          "attached_samples": 12,
+          "max_new_tokens": 28,
+          "decoding": "greedy",
+          "schedule": "train-only-dash-probability",
+          "grid": [
+            1.0,
+            1.5,
+            2.0,
+            4.0,
+            8.0,
+            12.0,
+            16.0,
+            24.0,
+            32.0
+          ],
+          "arms": [
+            "default2",
+            "active"
+          ]
+        },
+        "training_prompts": 8,
+        "allocator_limit_mib": 38400,
+        "hub_kernels": false,
+        "model_revision": "849378c8db0d4537b7c6731738147378729d8920",
+        "trainer": "native-text-response",
+        "rates": {
+          "g": 0.00075,
+          "d": 0.009,
+          "particle": 0.03
+        },
+        "horizon": 1024,
+        "targets": 100,
+        "seed": 1,
+        "size": 54,
+        "size_unit": "prompt_bytes",
+        "cue_sha256": "127330f731dfada8e4d061816389588d806e0f79d66d08efbe11eff469d250fb",
+        "panel_sha256": "f0f3e633ece3a48c23ce08898f97dc373eee766d355d560dc6cd8a0d1cd2985b"
+      },
+      "measurement": {
+        "schema": "particle-slider-paired-measurement-v1",
+        "profile_sha256": "4c6ac7768739553d02d9f6df111241d3eec8c90876fb7e90ff1c1101065b51db",
+        "adapter_sha256": "ae681d0640ab1bccba6c58b5946a41710dc1495eda98985d9abeffc5724fb299",
+        "first_update_seconds": 122.4068,
+        "app_setup_seconds": 31.808,
+        "launcher_to_first_seconds": 154.2148,
+        "worker_seconds": 573.9806,
+        "app_usd": 0.36400469,
+        "worker_hour_usd": 2.2573,
+        "backprop_seconds": 273.1833,
+        "backprop_timer": "phase",
+        "date_utc": "2026-12-14",
+        "phases": {
+          "setup": {
+            "seconds": 78.6774,
+            "device_peak_mib": 33419,
+            "reserved_peak_mib": 32996,
+            "allocated_peak_mib": 32937
+          },
+          "training": {
+            "seconds": 287.8909,
+            "device_peak_mib": 34759,
+            "reserved_peak_mib": 34238,
+            "allocated_peak_mib": 33637
+          },
+          "control": {
+            "seconds": 85.7909,
+            "device_peak_mib": 34759,
+            "reserved_peak_mib": 34238,
+            "allocated_peak_mib": 33556
+          },
+          "attached": {
+            "seconds": 117.8541,
+            "device_peak_mib": 34759,
+            "reserved_peak_mib": 34238,
+            "allocated_peak_mib": 33556
+          }
+        }
+      },
+      "evidence": {
+        "trial": "q4-a40-12",
+        "scope": "measured_workload",
+        "peak_basis": "sampled_device_mib",
+        "screen": "text_pass",
+        "changed": 6,
+        "pairs": 6,
+        "neutral_checks": 6,
+        "attached_samples": 12,
+        "fresh": 6,
+        "control_exact": 0,
+        "active_exact": 6,
+        "teacher_s": 14.7076,
+        "fit_phase_s": 273.1833,
+        "replay_s": 203.645,
+        "active_s": 77.9874,
+        "worker_first_s": 117.7436,
+        "dispatch_s": 4.6632,
+        "backprop_worker_usd": 0.17129352,
+        "replay_worker_usd": 0.12769107,
+        "fit_replay_worker_usd": 0.29898459,
+        "receipt_sha256": "b63e542b3a1d44a80d65ea3d62ba0d2bbf48c5ab7ec41b6a2e3b8bd5811f6332",
+        "default2_exact": 1,
+        "replications": [
+          {
+            "trial": "q4-l40-13",
+            "held": "same",
+            "gpu": "L40S",
+            "cpu": 1,
+            "memory": 2560,
+            "active_exact": 3,
+            "control_exact": 0,
+            "pairs": 6,
+            "strength": 16.0,
+            "screen": "text_fail",
+            "raw_sha256": "be6c3249dea6e5cd4d2de981f2f5ec437d5241461d9f20a3a794a20f5f25596e",
+            "receipt_sha256": "a99dca445d550134abc51fbb1cbc495381464318cf1ce89528d7771253246219"
+          },
+          {
+            "trial": "q4-a40-14",
+            "held": "fresh",
+            "gpu": "A100-40GB",
+            "cpu": 2,
+            "memory": 3584,
+            "active_exact": 3,
+            "control_exact": 0,
+            "pairs": 6,
+            "strength": 8.0,
+            "screen": "text_fail",
+            "raw_sha256": "ee01c27ad57087c4f3538512006f9143a06d1ccef9dbab03df490ade1cf25ba1",
+            "receipt_sha256": "fdede3f944ee1d7dddb00acdf66318de13aa1bcd8fe08009ac7b71a7a9195f85"
+          }
+        ],
+        "consistent_pass": false,
+        "stage_trial": "stage-q4-01",
+        "stage_usd": 0.00805787,
+        "stage_seconds": 256.6223
+      }
+    }
+  }
+}
