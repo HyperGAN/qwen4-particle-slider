@@ -10,7 +10,7 @@ requires-python = ">=3.12"
 dependencies = [
   "particlegan==0.18.1",
   # Keep the core explicit and use the Transformers revision with Qwen4 support.
-  "particle-sliders-vibe @ git+https://github.com/HyperGAN/particle-sliders.git@c610b73e559697d645bfd27b3a3c571a96b38f9c#subdirectory=packages/particle-sliders-vibe",
+  "particle-sliders-vibe @ git+https://github.com/HyperGAN/particle-sliders.git@a4c21265c572ebd41314856df26dfe5f902203f8#subdirectory=packages/particle-sliders-vibe",
   "torch==2.13.0", "pillow>=13,<14", "safetensors==0.8.0", "accelerate==1.16.0",
   "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@9e3a89867cf98109c0cc8e8ef7800449697bfdd9#subdirectory=packages/particle-sliders-core",
   # Qwen4 support landed in transformers on 2026-12-03; the checkpoint's
