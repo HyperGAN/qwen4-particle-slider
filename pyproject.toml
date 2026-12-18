@@ -9,11 +9,12 @@ description = "Particle Sliders for Qwen4-35B-A3B's sparse-attention layers"
 requires-python = ">=3.12"
 dependencies = [
   "particlegan==0.17.0",
-  # Vibe's text-engine extra pins core 81cd83fc; core comes from the pin below, so
-  # the rest of that extra is listed here.
-  "particle-sliders-vibe @ git+https://github.com/HyperGAN/particle-sliders.git@d19d573645001a4bdffebe933d79911319965d21#subdirectory=packages/particle-sliders-vibe",
+  # Vibe's text-engine extra pins core 8e4f2c4b; core comes from the pin below, so
+  # the rest of that extra is listed here. Core and Vibe are pinned to the shared
+  # sampler core (HyperGAN/particle-sliders#702, draft); re-pin once it merges.
+  "particle-sliders-vibe @ git+https://github.com/HyperGAN/particle-sliders.git@105b6804fede1de032405f68797e7abe87a173d8#subdirectory=packages/particle-sliders-vibe",
   "torch==2.13.0", "pillow>=13,<14", "safetensors==0.8.0", "accelerate==1.16.0",
-  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@d19d573645001a4bdffebe933d79911319965d21#subdirectory=packages/particle-sliders-core",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@105b6804fede1de032405f68797e7abe87a173d8#subdirectory=packages/particle-sliders-core",
   # Qwen4 support landed in transformers on 2026-12-03; the checkpoint's
   # config records transformers 5.26.0.dev0. Pinned to a main revision
   # that carries qwen4_moe.
@@ -26,6 +27,10 @@ merge = ["particle-slider-merging>=0.2,<0.3"]
 [project.scripts]
 qwen4-sliders = "qwen4_sliders.cli:main"
 qwen4-vibe = "qwen4_sliders.vibe:main"
+qwen4-slider-server = "qwen4_sliders.openai_server:main"
+
+[project.entry-points."particle_sliders.samplers"]
+qwen-4-35b-a3b = "qwen4_sliders.sampler:Qwen4Sampler"
 
 [project.entry-points."particle_sliders.text_vibe_backends"]
 qwen-4-35b-a3b = "qwen4_sliders.vibe:BACKEND"

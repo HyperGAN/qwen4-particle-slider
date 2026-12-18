@@ -90,6 +90,32 @@ qwen4-sliders alpha-search \
 Measured reference (kvothe on stock Qwen4): the edge brackets to
 (0.6875, 0.75); 0.6875 is the highest passing strength.
 
+## Sample with sliders: CLI, HTTP, MCP and OpenAI chat
+
+This package registers Qwen4 with the shared sampler core
+([particle-sliders `docs/samplers.md`](https://github.com/HyperGAN/particle-sliders/blob/105b6804fede1de032405f68797e7abe87a173d8/docs/samplers.md)),
+so agents and scripts render as sliders.ntcai.xyz does: the shared Vibe text
+model with this backend, thinking off, greedy decoding, dose = strength ×
+each slider's searched alpha, and two or more sliders merged first into one
+lossless Vibe union. Replies come back whole, as on the site.
+
+```bash
+export QWEN4_SNAPSHOT="$snapshot" PARTICLE_SLIDERS_TOKEN=sldr_...
+particle-slider-sampler sample qwen-4-35b-a3b --prompt "Name three colors." \
+  --slider sl_0123...:1 --slider ./runs/couplets/slider.safetensors:-0.5
+particle-slider-sampler merge qwen-4-35b-a3b sl_aaa...:1 sl_bbb...:0.5 --mode native
+particle-slider-sampler mcp                    # stdio MCP server for agents
+qwen4-slider-server --port 8921                # core JSON routes + /v1/chat/completions
+curl -s localhost:8921/v1/chat/completions -d '{"model": "qwen-4-35b-a3b",
+  "messages": [{"role": "user", "content": "Name three colors."}], "sliders": ["sl_0123...:1"]}'
+```
+
+Options: `max_tokens` (up to 8192), `system` (text before the prompt in the
+single user turn), `compare` (also return the sliders-off reply) and `format`
+(`txt` or `json`). The chat route is single-turn and greedy; `temperature` is
+ignored. There is no ComfyUI node. The patched llama-server in the breaking-edge search above is a separate
+serving route for one anima-2b-v2 slider at a launch-time strength.
+
 ## Merge trained Vibe sliders
 
 ```bash
