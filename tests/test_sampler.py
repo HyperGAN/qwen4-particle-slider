@@ -8,7 +8,9 @@ from contextlib import contextmanager
 import http.client
 import importlib
 import json
+import os
 from pathlib import Path
+import subprocess
 import sys
 import threading
 import tomllib
@@ -163,7 +165,11 @@ def test_entry_point_and_describe_need_no_model():
     assert info["comfyui"] is None and info["links"]["code"].startswith("https://github.com/HyperGAN/")
     assert "qwen4" in info["aliases"] and "llama_cpp" in info["links"] and any("ComfyUI" in note for note in info["notes"])
     assert sampler.health()["loaded"] is False
-    assert "torch" not in sys.modules
+    # Other tests in the session may import torch, so check describe in a fresh interpreter.
+    probe = ("import sys; from qwen4_sliders.sampler import Qwen4Sampler; s = Qwen4Sampler(); s.info.to_json(); s.health(); "
+             "assert 'torch' not in sys.modules, 'describe imported torch'")
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(p for p in sys.path if p))
+    subprocess.run([sys.executable, "-c", probe], check=True, env=env)
 
 
 def test_registered_sampler_opens_by_alias(monkeypatch):
