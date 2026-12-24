@@ -47,7 +47,7 @@ reloads each sidecar's layer indices, rank and alpha.
 
 ## Training
 
-ParticleGAN 0.19.1 and Particle Sliders Core 0.19.1 train on the native
+ParticleGAN 0.20.0 and Particle Sliders Core 0.20.0 train on the native
 continuous-vector response with continuous penalties. The learner
 sees the neutral prompt, and the teacher sees the style cue plus the
 same prompt and continuation token history. The response is the
