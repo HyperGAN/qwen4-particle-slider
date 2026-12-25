@@ -88,6 +88,9 @@ def load_model(snapshot):
         device_map={"": 0},
         dtype=torch.bfloat16,
         attn_implementation="sdpa",
+        # Transformers 5.27 defaults to "auto", which can use a different expert
+        # kernel with and without gradients. Keep one kernel for both passes.
+        experts_implementation="grouped_mm",
         output_loading_info=True,
     )
     if loading["missing_keys"] or loading["mismatched_keys"] or loading["error_msgs"]:
