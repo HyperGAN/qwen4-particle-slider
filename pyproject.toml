@@ -8,11 +8,11 @@ version = "0.3.1"
 description = "Particle Sliders for Qwen4-35B-A3B's sparse-attention layers"
 requires-python = ">=3.12"
 dependencies = [
-  "particlegan==0.20.0",
+  "particlegan==0.20.1",
   # Keep the core explicit and use a Transformers release with Qwen4 support.
-  "particle-sliders-vibe @ git+https://github.com/HyperGAN/particle-sliders.git@a1719f31d3369630c208894077262f1f17abd64c#subdirectory=packages/particle-sliders-vibe",
+  "particle-sliders-vibe @ git+https://github.com/HyperGAN/particle-sliders.git@211ca870665d4180869e913260c126f6c930fd33#subdirectory=packages/particle-sliders-vibe",
   "torch==2.13.0", "pillow>=13,<14", "safetensors==0.8.0", "accelerate==1.16.0",
-  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@2ce2b835e326b48d1316dfcc4a9b628a7d84e82c#subdirectory=packages/particle-sliders-core",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@34a7273c172cf4d6c3863c7e17137f876519c755#subdirectory=packages/particle-sliders-core",
   # Qwen4 support landed in transformers on 2026-12-03; 5.27.1 is a release
   # that carries qwen4_moe. The checkpoint's config records 5.26.0.dev0.
   "transformers==5.27.1",
