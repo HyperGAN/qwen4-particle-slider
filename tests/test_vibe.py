@@ -94,7 +94,7 @@ def test_native_last_hidden_particle_fit_and_signed_merge(host, tmp_path):
              dict(prompt="Bye", cue="poem", neutral={"tokens": [9, 4, 5]}, positive={"tokens": [6, 9, 5]})]
     raw = tmp_path / "slider.safetensors"
     meta = fit(host, freeze_rows(host, pairs), raw, steps=2, horizon=4)
-    assert meta["particlegan"] == "0.20.0" and meta["updates"] == 2
+    assert meta["particlegan"] == "0.20.1" and meta["updates"] == 2
     assert meta["formulation"] == "particle-joint2-r16-v1"
     learned = dict(zip(adapter.names, host.mixer.adapters["training"].branches, strict=True))
     for path in ("layers.0.linear_attn.in_proj_qkv", "layers.0.linear_attn.out_proj", "layers.3.self_attn.o_proj"):
@@ -151,7 +151,8 @@ def test_recurrent_placement_preserves_native_cached_decode(host):
                                               ("0.18.1", "joint2"),
                                               ("0.19.0", "anima_v2"), ("0.19.0", "joint2"),
                                               ("0.19.1", "anima_v2"), ("0.19.1", "joint2"),
-                                              ("0.20.0", "anima_v2"), ("0.20.0", "joint2")])
+                                              ("0.20.0", "anima_v2"), ("0.20.0", "joint2"),
+                                              ("0.20.1", "anima_v2"), ("0.20.1", "joint2")])
 def test_vibe_placement_and_raw_replay(host, tmp_path, release, profile):
     from importlib import import_module
     from particle_sliders_vibe.text_model import PROFILE_FORMATS
@@ -201,7 +202,7 @@ def test_paired_prompt_game_preserves_the_generator_gradient(host, tmp_path):
         assert game.completed_steps == 1
         assert any(torch.count_nonzero(projection.up.weight) for projection in slider.projections.values())
         full = game.state_dict()
-        assert full["config"]["pg_version"] == "0.20.0"
+        assert full["config"]["pg_version"] == "0.20.1"
         expected_row = game.step()
         learned = {n: p.detach().clone() for n, p in slider.named_parameters()}
     finally:
@@ -226,7 +227,7 @@ def test_paired_prompt_game_opens_on_017(host, tmp_path):
     game, slider = build_game(model=host.model, tokenizer=host.tokenizer, options=options)
     try:
         assert game.completed_steps == 0
-        assert game.signature["pg_version"] == "0.20.0"
+        assert game.signature["pg_version"] == "0.20.1"
         assert game.recipe.effective_critic_formulation == "unified_v22"
         assert game.recipe.optimizer_family == "unified_v22_equil"
     finally:
@@ -271,7 +272,7 @@ def test_int4_checkpoint_keeps_ngram_and_particle_fit_on_cuda(tmp_path):
         rows = freeze_rows(host, [dict(prompt="Hi", cue="poem", neutral={"tokens": [8, 6, 4]})])
         raw = tmp_path / "slider.safetensors"
         meta = fit(host, rows, raw, steps=2, horizon=4)
-        assert meta["particlegan"] == "0.20.0" and meta["updates"] == 2
+        assert meta["particlegan"] == "0.20.1" and meta["updates"] == 2
         assert any(torch.count_nonzero(branch.up.weight) for branch in host.mixer.adapters["training"].branches)
         host.mixer.close()
         host.load_adapter("trained", raw)

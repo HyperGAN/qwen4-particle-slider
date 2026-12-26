@@ -22,7 +22,7 @@ from .slider import BACKEND, Slider
 
 __all__ = ["BACKEND", "build_game", "describe_run", "validate_options"]
 
-CORE_VERSION = "0.20.0"
+CORE_VERSION = "0.20.1"
 
 
 def _require_core():
