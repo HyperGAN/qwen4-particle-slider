@@ -1,0 +1,417 @@
+{
+  "schema": "particle-slider-local-text-v1",
+  "model": "qwen-4-35b-a3b",
+  "revision": "849378c8db0d4537b7c6731738147378729d8920",
+  "precision": "int4-experts-ple-g64-bf16-v1",
+  "software": {
+    "torch": "2.13.0+cu126",
+    "transformers": "5.27.0.dev0",
+    "particlegan": "0.18.0"
+  },
+  "panels": {
+    "b2eec9049f4df63c37bb76b59e288b0c70cb484be2de877c353a5db3dd93cf7b": {
+      "training": [
+        "Name three types of trees.",
+        "List three vegetables.",
+        "Give three examples of colors.",
+        "Name three farm animals."
+      ],
+      "cue": "Use a Markdown list. Start every line with a single hyphen followed by a space. No heading or introduction.",
+      "held": [
+        "Name three board games.",
+        "List three types of fabric.",
+        "Give three examples of natural satellites.",
+        "Name three car manufacturers.",
+        "List three rivers in Africa.",
+        "Name three percussion instruments."
+      ],
+      "max_new_tokens": 28,
+      "decoding": "greedy",
+      "selection": "Highest mean first-token dash probability over training prompts. First tied dose wins.",
+      "raw_multipliers": [
+        1.0,
+        1.5,
+        2.0,
+        4.0,
+        8.0,
+        12.0,
+        16.0,
+        24.0,
+        32.0
+      ],
+      "training_response": "One final hidden state per prompt and condition",
+      "sample_modes": [
+        "control",
+        "default2",
+        "active"
+      ]
+    }
+  },
+  "trials": [
+    {
+      "run": "qwen-gpu-02",
+      "panel": "b2eec9049f4df63c37bb76b59e288b0c70cb484be2de877c353a5db3dd93cf7b",
+      "formulation": "anima-2b-v2",
+      "updates": 16,
+      "limits": {
+        "cpu_quota": 2.0,
+        "ram_limit_gib": 12.0,
+        "swap_bytes": 0,
+        "torch_limit_mib": 36864,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "timing": {
+        "ready_s": 64.652,
+        "first_s": 83.324,
+        "prep_s": 69.64,
+        "fit_and_export_s": 146.324,
+        "replay_s": 162.559,
+        "launch_to_final_s": 378.523
+      },
+      "peaks": {
+        "scope_peak_mib": 12288.0,
+        "gpu_sampled_mib": 34536.0,
+        "fit_sampled_mib": 34536.0,
+        "replay_sampled_mib": 34536.0,
+        "fit_reserved_mib": 34210.0,
+        "replay_reserved_mib": 34210.0,
+        "scope_oom": 0,
+        "scope_oom_kill": 0
+      },
+      "raw_sha256": "88fbd155b2e92101558911ebdc52a207ba24eace2c7d1d38eefc001d63276f94",
+      "unloaded_matches": 6,
+      "training_curve": [
+        0.015435895707923919,
+        0.029667472233995795,
+        0.0681170322932303,
+        0.4532052241265774,
+        0.5086082518100739,
+        0.43776195496320724,
+        0.3366055376827717,
+        0.15795675106346607,
+        0.11494632624089718
+      ],
+      "turns": {
+        "control": {
+          "strength": 0.0,
+          "seconds": 37.834,
+          "tokens": 150,
+          "dash_probability_increased": 0,
+          "changed": 0,
+          "strict_three_lines": 0,
+          "tokens_sha256": "a2e64526e3e3ea3350c4bd982f4f3b1a52f00cd526e955303d69ffbd4508993f"
+        },
+        "default2": {
+          "strength": 2.0,
+          "seconds": 42.39,
+          "tokens": 121,
+          "dash_probability_increased": 6,
+          "changed": 4,
+          "strict_three_lines": 0,
+          "tokens_sha256": "be8c92943146be227a22588dd7aad7ef6252ffac116fa4785f7595e7bdbcbb26"
+        },
+        "active": {
+          "strength": 8.0,
+          "seconds": 32.325,
+          "tokens": 90,
+          "dash_probability_increased": 6,
+          "changed": 6,
+          "strict_three_lines": 3,
+          "tokens_sha256": "e362b687a5f88d5b4b22ae3a573f124de8153a8c8153247b0e57c950cdb3f334"
+        }
+      }
+    },
+    {
+      "run": "qwen-gpu-03",
+      "panel": "b2eec9049f4df63c37bb76b59e288b0c70cb484be2de877c353a5db3dd93cf7b",
+      "formulation": "anima-2b-v2",
+      "updates": 32,
+      "limits": {
+        "cpu_quota": 1.0,
+        "ram_limit_gib": 4.0,
+        "swap_bytes": 0,
+        "torch_limit_mib": 35840,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "timing": {
+        "ready_s": 77.153,
+        "first_s": 100.041,
+        "prep_s": 83.192,
+        "fit_and_export_s": 282.838,
+        "replay_s": 129.294,
+        "launch_to_final_s": 495.324
+      },
+      "peaks": {
+        "scope_peak_mib": 4096.0,
+        "gpu_sampled_mib": 34536.0,
+        "fit_sampled_mib": 34536.0,
+        "replay_sampled_mib": 34536.0,
+        "fit_reserved_mib": 34210.0,
+        "replay_reserved_mib": 34210.0,
+        "scope_oom": 0,
+        "scope_oom_kill": 0
+      },
+      "raw_sha256": "326b15e498016eabaeef8ba640300ad424b4bf4efc7434cd06a937a11cff4c75",
+      "unloaded_matches": 6,
+      "training_curve": [
+        0.1700718104839325,
+        0.4975704401731491,
+        0.5729900263249874,
+        0.394354285672307,
+        0.4111441671848297,
+        0.2761974595487118,
+        0.1343110017478466,
+        0.04438670678064227,
+        0.02530379011295736
+      ],
+      "turns": {
+        "control": {
+          "strength": 0.0,
+          "seconds": 32.486,
+          "tokens": 150,
+          "dash_probability_increased": 0,
+          "changed": 0,
+          "strict_three_lines": 0,
+          "tokens_sha256": "a2e64526e3e3ea3350c4bd982f4f3b1a52f00cd526e955303d69ffbd4508993f"
+        },
+        "default2": {
+          "strength": 2.0,
+          "seconds": 26.583,
+          "tokens": 86,
+          "dash_probability_increased": 6,
+          "changed": 6,
+          "strict_three_lines": 2,
+          "tokens_sha256": "ad16ee0772e0f203bbf2cc23a99eacc502a2f1c73a61e38e5528a969dfb31245"
+        },
+        "active": {
+          "strength": 2.0,
+          "seconds": 27.096,
+          "tokens": 86,
+          "dash_probability_increased": 6,
+          "changed": 6,
+          "strict_three_lines": 2,
+          "tokens_sha256": "ad16ee0772e0f203bbf2cc23a99eacc502a2f1c73a61e38e5528a969dfb31245"
+        }
+      }
+    },
+    {
+      "run": "qwen-gpu-04",
+      "panel": "b2eec9049f4df63c37bb76b59e288b0c70cb484be2de877c353a5db3dd93cf7b",
+      "formulation": "anima-2b-v2",
+      "updates": 16,
+      "limits": {
+        "cpu_quota": 1.0,
+        "ram_limit_gib": 4.0,
+        "swap_bytes": 0,
+        "torch_limit_mib": 35840,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "timing": {
+        "ready_s": 52.532,
+        "first_s": 72.566,
+        "prep_s": 57.959,
+        "fit_and_export_s": 127.831,
+        "replay_s": 126.139,
+        "launch_to_final_s": 311.929
+      },
+      "peaks": {
+        "scope_peak_mib": 4096.0,
+        "gpu_sampled_mib": 34536.0,
+        "fit_sampled_mib": 34536.0,
+        "replay_sampled_mib": 34536.0,
+        "fit_reserved_mib": 34210.0,
+        "replay_reserved_mib": 34210.0,
+        "scope_oom": 0,
+        "scope_oom_kill": 0
+      },
+      "raw_sha256": "8b87631fc1977fa0ec9e515cbe996a4f76950fbc6d24fab1b80e4402b4e77d76",
+      "unloaded_matches": 6,
+      "training_curve": [
+        0.036503867246210575,
+        0.08040525717660785,
+        0.07556161191314459,
+        0.5195113122463226,
+        0.7021513432264328,
+        0.3759755864739418,
+        0.2314507570117712,
+        0.1754937032237649,
+        0.08989648288115859
+      ],
+      "turns": {
+        "control": {
+          "strength": 0.0,
+          "seconds": 31.227,
+          "tokens": 150,
+          "dash_probability_increased": 0,
+          "changed": 0,
+          "strict_three_lines": 0,
+          "tokens_sha256": "a2e64526e3e3ea3350c4bd982f4f3b1a52f00cd526e955303d69ffbd4508993f"
+        },
+        "default2": {
+          "strength": 2.0,
+          "seconds": 27.421,
+          "tokens": 95,
+          "dash_probability_increased": 6,
+          "changed": 5,
+          "strict_three_lines": 0,
+          "tokens_sha256": "b4dcc360aafeabc1fcb5e94c29d7dbb5f20038e1af0f011294f3b746e21e5f7e"
+        },
+        "active": {
+          "strength": 8.0,
+          "seconds": 23.946,
+          "tokens": 79,
+          "dash_probability_increased": 6,
+          "changed": 6,
+          "strict_three_lines": 5,
+          "tokens_sha256": "5a7f0a77849cb485208cff6054c94d997e867e24b48912dae67d0637382f17e5"
+        }
+      }
+    },
+    {
+      "run": "qwen-gpu-05",
+      "panel": "b2eec9049f4df63c37bb76b59e288b0c70cb484be2de877c353a5db3dd93cf7b",
+      "formulation": "particle-joint2-r16-v1",
+      "updates": 16,
+      "limits": {
+        "cpu_quota": 1.0,
+        "ram_limit_gib": 3.0,
+        "swap_bytes": 0,
+        "torch_limit_mib": 35000,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "timing": {
+        "ready_s": 62.67,
+        "first_s": 82.676,
+        "prep_s": 68.364,
+        "fit_and_export_s": 158.817,
+        "replay_s": 183.389,
+        "launch_to_final_s": 410.57
+      },
+      "peaks": {
+        "scope_peak_mib": 3072.0,
+        "gpu_sampled_mib": 34518.0,
+        "fit_sampled_mib": 34518.0,
+        "replay_sampled_mib": 34518.0,
+        "fit_reserved_mib": 34192.0,
+        "replay_reserved_mib": 34192.0,
+        "scope_oom": 0,
+        "scope_oom_kill": 0
+      },
+      "raw_sha256": "5d56c2cdfe0c9b0c22d1ec2dc761bbda5fcb039d691f69bb116bfd5356367b19",
+      "unloaded_matches": 6,
+      "training_curve": [
+        0.001854395683039911,
+        0.007094719483575318,
+        0.009085901343496516,
+        0.03455052350182086,
+        0.08935284707695246,
+        0.09637820441275835,
+        0.09128556028008461,
+        0.09319554828107357,
+        0.10443917661905289
+      ],
+      "turns": {
+        "control": {
+          "strength": 0.0,
+          "seconds": 40.045,
+          "tokens": 150,
+          "dash_probability_increased": 0,
+          "changed": 0,
+          "strict_three_lines": 0,
+          "tokens_sha256": "a2e64526e3e3ea3350c4bd982f4f3b1a52f00cd526e955303d69ffbd4508993f"
+        },
+        "default2": {
+          "strength": 2.0,
+          "seconds": 45.956,
+          "tokens": 121,
+          "dash_probability_increased": 6,
+          "changed": 3,
+          "strict_three_lines": 0,
+          "tokens_sha256": "0cc6eacb3a64ea2503edba0a4f0c29420f69cdd9a03e77442bba6aa8899eea98"
+        },
+        "active": {
+          "strength": 32.0,
+          "seconds": 48.266,
+          "tokens": 126,
+          "dash_probability_increased": 6,
+          "changed": 6,
+          "strict_three_lines": 0,
+          "tokens_sha256": "7bada769d4109c142f3af6b5aa952fad71baa02a1d9567bb6e26e7024e90c219"
+        }
+      }
+    },
+    {
+      "run": "qwen-gpu-06",
+      "panel": "b2eec9049f4df63c37bb76b59e288b0c70cb484be2de877c353a5db3dd93cf7b",
+      "formulation": "anima-2b-v2",
+      "updates": 16,
+      "limits": {
+        "cpu_quota": 1.0,
+        "ram_limit_gib": 3.0,
+        "swap_bytes": 0,
+        "torch_limit_mib": 35000,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "timing": {
+        "ready_s": 69.487,
+        "first_s": 93.576,
+        "prep_s": 76.102,
+        "fit_and_export_s": 163.301,
+        "replay_s": 140.631,
+        "launch_to_final_s": 380.034
+      },
+      "peaks": {
+        "scope_peak_mib": 3072.0,
+        "gpu_sampled_mib": 34536.0,
+        "fit_sampled_mib": 34536.0,
+        "replay_sampled_mib": 34536.0,
+        "fit_reserved_mib": 34210.0,
+        "replay_reserved_mib": 34210.0,
+        "scope_oom": 0,
+        "scope_oom_kill": 0
+      },
+      "raw_sha256": "9012b9b48ea3602ec83a1e881e432d3b3121061c94e47d3753acae4c4f4031da",
+      "unloaded_matches": 6,
+      "training_curve": [
+        0.014504257880616933,
+        0.029709502938203514,
+        0.08196155447512865,
+        0.2521129176020622,
+        0.5425083562731743,
+        0.5531581565737724,
+        0.3873579725623131,
+        0.18035770393908024,
+        0.16364072263240814
+      ],
+      "turns": {
+        "control": {
+          "strength": 0.0,
+          "seconds": 34.598,
+          "tokens": 150,
+          "dash_probability_increased": 0,
+          "changed": 0,
+          "strict_three_lines": 0,
+          "tokens_sha256": "a2e64526e3e3ea3350c4bd982f4f3b1a52f00cd526e955303d69ffbd4508993f"
+        },
+        "default2": {
+          "strength": 2.0,
+          "seconds": 33.839,
+          "tokens": 99,
+          "dash_probability_increased": 6,
+          "changed": 5,
+          "strict_three_lines": 0,
+          "tokens_sha256": "134d79849fca173e7f4c10436b4aaf927dc8e326452fc970509ba0c1ff6d21f6"
+        },
+        "active": {
+          "strength": 12.0,
+          "seconds": 28.263,
+          "tokens": 77,
+          "dash_probability_increased": 6,
+          "changed": 6,
+          "strict_three_lines": 5,
+          "tokens_sha256": "693c2a4ab0bf3adc54dd678267ffc7e4256621d7ba3e826125fe2b44493b37a2"
+        }
+      }
+    }
+  ]
+}

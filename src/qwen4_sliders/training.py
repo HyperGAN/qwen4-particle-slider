@@ -1,6 +1,6 @@
 """ParticleGAN training wiring for Qwen4 sliders (production core).
 
-The stock unified_v17 game receives one target/neutral pair of native
+The stock unified_v22 game receives one target/neutral pair of native
 final-token hidden states per prompt. Its critic evaluates both responses
 in the same learned pair encoder. The 35B backbone stays frozen.
 """
@@ -22,7 +22,7 @@ from .slider import BACKEND, Slider
 
 __all__ = ["BACKEND", "build_game", "describe_run", "validate_options"]
 
-CORE_VERSION = "0.17.0"
+CORE_VERSION = "0.20.0"
 
 
 def _require_core():
@@ -37,7 +37,8 @@ def _require_core():
         ) from error
     if version("particle-sliders-core") != CORE_VERSION:
         raise ValueError(f"install the reviewed Particle Sliders core {CORE_VERSION}")
-    if version("particlegan") != PARTICLEGAN_VERSION:
+    if (version("particlegan"), PARTICLEGAN_VERSION, PRESET) != (
+            CORE_VERSION, CORE_VERSION, "unified_v22"):
         raise ValueError(f"install the reviewed ParticleGAN {PARTICLEGAN_VERSION}")
 
 
