@@ -77,6 +77,8 @@ def test_installed_vibe_backend_writes_qwen4_prompts(tmp_path):
 
 
 def test_native_last_hidden_particle_fit_and_signed_merge(host, tmp_path):
+    from particle_sliders.export_v2 import EXPORT_V2, verify_receipt
+
     ids = host.encode("Hi")
     base = host.response(ids)
     logits = host.model(input_ids=ids, attention_mask=torch.ones_like(ids), use_cache=False,
@@ -93,15 +95,21 @@ def test_native_last_hidden_particle_fit_and_signed_merge(host, tmp_path):
     pairs = [dict(prompt="Hi", cue="rhyme", neutral={"tokens": [8, 6, 4]}, positive={"tokens": [7, 5, 6, 4, 3]}),
              dict(prompt="Bye", cue="poem", neutral={"tokens": [9, 4, 5]}, positive={"tokens": [6, 9, 5]})]
     raw = tmp_path / "slider.safetensors"
-    meta = fit(host, freeze_rows(host, pairs), raw, steps=2, horizon=4)
+    observed = {}
+
+    @torch.no_grad()
+    def sample(step):
+        observed[step] = host.response(ids).clone()
+
+    meta = fit(host, freeze_rows(host, pairs), raw, steps=2, horizon=4, check_output=sample)
+    assert meta["export_policy"] == verify_receipt(raw)["policy"] == EXPORT_V2
     assert meta["particlegan"] == "0.20.1" and meta["updates"] == 2
     assert meta["formulation"] == "particle-joint2-r16-v1"
     learned = dict(zip(adapter.names, host.mixer.adapters["training"].branches, strict=True))
     for path in ("layers.0.linear_attn.in_proj_qkv", "layers.0.linear_attn.out_proj", "layers.3.self_attn.o_proj"):
         assert torch.count_nonzero(learned[path].up.weight)
     assert all("linear_attn.in_proj_" not in name or name.endswith("in_proj_qkv") for name in learned)
-    with host.mixer.scales({"training": 1.0}):
-        trained = host.response(ids)
+    trained = observed[2]
     host.mixer.close()
 
     host.load_adapter("raw", raw)
