@@ -32,9 +32,11 @@ distribution of continuous final-token hidden states. The joint2 critic reads ea
 [candidate, target, neutral] triplet in one width-128 spectrally normalized encoder
 and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the target itself
 scores exactly zero (σ = 0.15). Each sampled
-continuation position contributes one native hidden vector. Training writes RAW adapters
-and selects strength on held-out replies. KL divergence and hidden-state distances are
-evaluation diagnostics.
+continuation position contributes one native hidden vector. Export v2 fits the
+final up projections on those training histories. Vibe reopens the delivered
+teacher before selecting strength on held-out replies and uses its weights for
+LoRA distillation. Keep both `.export-v2.json` receipts with the fit and
+published slider. KL divergence and hidden-state distances are evaluation diagnostics.
 
 A two-update Studio-backend smoke test on the pretrained 35B INT4 checkpoint
 updated all 100 native projections. Reloaded RAW weights reproduced the trained
